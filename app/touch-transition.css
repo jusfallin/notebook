@@ -158,3 +158,88 @@ body{background:#180e1c;color:var(--crystal-text)}
 @media(max-width:700px){.preview-mode-home .preview-layout{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:16px!important;padding:20px 0 36px!important}.preview-mode-home .preview-copy{order:0!important;padding:24px!important}.preview-mode-home .preview-actions{order:1!important;padding:16px!important}.preview-mode-home .preview-love-orbit{order:2!important;max-width:230px!important;margin:10px auto 22px!important}.preview-mode-home .preview-choice{min-height:138px!important}.preview-mode-home .preview-copy h1{font-size:46px!important}.split-mode .toolbar{height:auto!important;min-height:56px!important;flex-wrap:wrap!important;gap:6px!important;padding:10px!important}.split-mode .toolbar-actions{flex-wrap:wrap!important}.split-mode .toolbar-actions button:first-child{display:flex!important}.split-mode .toolbar-actions .save-top{width:auto!important;min-width:44px!important}.split-mode .mode-switch{max-width:100%!important}.split-mode .mode-switch button{padding:8px 10px!important}.split-mode .bottom-bar{height:auto!important;min-height:62px!important;padding:10px 12px!important;flex-wrap:wrap!important}.split-mode .studio-sidebar{max-width:100%!important}.split-mode .page-footer{flex-wrap:wrap!important}.split-mode .entry-text,.split-mode .entry-editor{font-size:20px!important}}
 @media(prefers-reduced-motion:reduce){.mode-home,.desktop-notebook,.cover-scene .cover.opened{animation:none!important;transition:none!important}.cover-scene .cover.opened{transform:none!important}*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 @media print{.split-mode,.cover-scene{background:#fff!important}.split-mode .paper{box-shadow:none!important}}
+
+
+/* Responsive physical diary: remove legacy desktop canvas and fixed page heights. */
+html,body{width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;background:#180e1c!important;overflow-x:clip!important}
+body{min-height:100dvh!important}
+.desktop-notebook,.mode-shell,.mode-home,.opening-scene,.toolbar,.bottom-bar{min-width:0!important;max-width:100%!important}
+.desktop-notebook,.mode-shell{width:100%!important;min-height:100dvh!important;height:auto!important;overflow:clip!important;position:relative!important}
+.cover-scene{display:flex!important;justify-content:center!important}
+.cover-scene .physical-desk{width:100%!important;max-width:none!important;min-height:100dvh!important;height:auto!important;margin:0!important;padding:36px 16px 70px!important;display:grid!important;place-items:center!important}
+.cover-scene .physical-desk .cover{width:min(560px,86vw,68dvh)!important;height:auto!important;aspect-ratio:4/5!important;overflow:visible!important;flex-shrink:0!important}
+.cover-scene .cover-open-hint{left:50%!important;right:auto!important;width:max-content!important;max-width:95vw!important;font-size:11px!important}
+.preview-mode-home{width:100%!important;min-width:0!important;padding:16px 0!important;box-sizing:border-box!important}
+.split-mode{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important}
+.split-mode .split-toolbar{position:sticky!important;top:0!important;left:auto!important;right:auto!important;width:100%!important;height:auto!important;min-height:64px!important;display:flex!important;flex-wrap:wrap!important;gap:10px!important;padding:10px clamp(12px,3vw,40px)!important;z-index:50!important;justify-content:space-between!important}
+.split-mode .brand{font:600 12px system-ui,sans-serif!important}
+.split-mode .toolbar-actions{display:flex!important;flex-wrap:wrap!important;gap:6px!important;margin:0!important}
+.split-mode .toolbar-actions>button{font:600 11px system-ui,sans-serif!important;min-width:44px!important;min-height:44px!important;width:auto!important;padding:8px 10px!important}
+.split-mode .toolbar-actions>button::after,.split-mode .toolbar-actions>button::before{content:none!important;display:none!important}
+.split-mode .mode-switch{display:flex!important;flex-wrap:nowrap!important;max-width:100%!important;overflow:visible!important;margin:0!important}
+.split-mode .mode-switch button{font:600 12px system-ui,sans-serif!important;white-space:nowrap!important;min-height:44px!important}
+.split-mode .reader-title,.split-mode .studio-title{position:relative!important;inset:auto!important;width:100%!important;padding:22px 18px 12px!important;margin:0!important;flex-wrap:wrap!important;justify-content:center!important;text-align:center!important}
+.split-mode .reader-title small,.split-mode .studio-title small{font-size:10px!important;opacity:.8!important}
+.split-mode .split-desk{position:relative!important;inset:auto!important;transform:none!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:start!important;justify-items:center!important;gap:18px!important;width:min(1180px,100%)!important;max-width:100%!important;height:auto!important;min-height:0!important;margin:0 auto!important;padding:12px clamp(12px,4vw,56px) 24px!important;flex:1 0 auto!important}
+.split-mode .book-stage{position:relative!important;display:block!important;width:min(840px,100%)!important;max-width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:auto!important;margin:0!important;transform:none!important;filter:none!important;perspective:2200px!important;isolation:isolate!important}
+.split-mode .book-stage::after{top:8px!important;bottom:6px!important;right:-5px!important;width:6px!important;background:repeating-linear-gradient(to bottom,#bca8a3 0 1px,#f7e8dc 1px 4px)!important}
+.split-mode .paper-base{position:relative!important;inset:auto!important;width:100%!important;height:auto!important;min-height:650px!important;overflow:visible!important;aspect-ratio:auto!important;transform:none!important}
+.split-mode .paper{padding:clamp(24px,5vw,58px) clamp(20px,6vw,72px)!important;border-radius:5px 14px 14px 5px!important;background:linear-gradient(90deg,#ead9ce 0,#fff7ee 3%,#fffaf3 12%,#fff8f0 94%,#ebdbd2 100%)!important;box-shadow:0 5px 0 #d6bdb5,0 9px 0 #a88e88,0 15px 0 #6c4b55,0 24px 50px #09061166!important}
+.split-mode .paper-base::after{background:linear-gradient(90deg,#6f48421a,transparent 4%,transparent 97%,#88645912)!important}
+.split-mode .spread,.split-mode .entry,.split-mode .opening-page{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding:0!important;gap:0!important;justify-content:flex-start!important}
+.split-mode .entry-topline{align-items:center!important;flex-wrap:wrap!important}
+.split-mode .date-display{font-size:clamp(29px,4vw,46px)!important;line-height:1.15!important}
+.split-mode .entry-label{font-size:10px!important;line-height:1.5!important;letter-spacing:.12em!important}
+.split-mode .rule{margin:18px 0!important}
+.split-mode .entry-text,.split-mode .entry-editor{display:block!important;flex:none!important;width:100%!important;min-height:220px!important;height:auto!important;max-height:none!important;overflow-wrap:anywhere!important;font:500 clamp(21px,2.3vw,28px)/1.65 'Cormorant Garamond',Georgia,serif!important;color:#49352f!important;white-space:pre-wrap!important;padding:0 2px!important;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(1.65em - 1px),#a783792b calc(1.65em - 1px),#a783792b 1.65em)!important}
+.split-mode .entry-editor{min-height:300px!important;resize:vertical!important;overflow:auto!important}
+.split-mode .media-grid{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:16px!important;margin:24px 0 0!important;width:100%!important}
+.split-mode .media-card,.split-mode .dedication-photo-frame{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:96px!important;max-height:none!important;aspect-ratio:auto!important;overflow:visible!important;padding:8px!important;background:#f0e4db!important;border:1px solid #cdb8aa!important;border-radius:6px!important;transform:none!important}
+.split-mode .media-photo:has(img),.split-mode .dedication-photo-frame:has(img){min-height:0!important;background:#f2e8df!important}
+.split-mode .media-photo img,.split-mode .dedication-photo-frame img{position:static!important;inset:auto!important;display:block!important;width:100%!important;height:auto!important;max-height:700px!important;max-width:100%!important;object-fit:contain!important;object-position:center!important;transform:none!important;filter:none!important;aspect-ratio:auto!important;border-radius:3px!important}
+.split-mode .media-photo::before,.split-mode .media-photo::after,.split-mode .dedication-photo-frame::before,.split-mode .dedication-photo-frame::after{content:none!important;display:none!important}
+.split-mode .media-upload,.split-mode .media-empty,.split-mode .dedication-upload,.split-mode .dedication-placeholder{position:relative!important;inset:auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:80px!important;font-size:15px!important;color:#73544d!important;text-align:center!important}
+.split-mode .media-card audio{position:static!important;width:100%!important;max-width:100%!important;margin:0!important}
+.split-mode .dedication-lines,.split-mode .dedication-editor{width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;font:500 22px/1.6 'Cormorant Garamond',Georgia,serif!important;margin:16px 0!important}
+.split-mode .dedication-editor{min-height:320px!important;resize:vertical!important;overflow:auto!important}
+.split-mode .dedication-heading{font-size:clamp(24px,4vw,38px)!important;margin:10px 0 20px!important}
+.split-mode .page-footer{margin-top:24px!important;font-size:11px!important;flex-wrap:wrap!important;gap:10px!important}
+.split-mode .page-footer button{min-height:44px!important;font-size:13px!important}
+.split-mode .turn-sheet{inset:0!important}
+.split-mode .turn-sheet .paper{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:hidden!important;min-height:0!important}
+.split-mode .bottom-bar{position:relative!important;inset:auto!important;display:flex!important;flex-wrap:wrap!important;width:100%!important;height:auto!important;min-height:64px!important;padding:12px 16px!important;gap:12px!important;margin:0!important;font-size:11px!important}
+.split-mode .bottom-bar button{font-size:13px!important;min-height:44px!important}
+.reader-mode .split-desk{grid-template-columns:48px minmax(0,840px) 48px!important;justify-content:center!important;align-items:start!important}
+.reader-mode .book-stage{grid-column:2!important;grid-row:1!important}
+.reader-mode .split-desk .nav{position:sticky!important;top:calc(50dvh - 24px)!important;inset-inline:auto!important;bottom:auto!important;transform:none!important;width:48px!important;min-width:48px!important;height:48px!important;padding:0!important;align-self:start!important;justify-self:center!important}
+.reader-mode .nav.prev{grid-column:1!important;grid-row:1!important}.reader-mode .nav.next{grid-column:3!important;grid-row:1!important}
+.reader-mode .nav::after,.reader-mode .nav::before{content:none!important}
+.studio-mode .split-desk{grid-template-columns:minmax(200px,245px) minmax(0,1fr)!important;align-items:start!important}
+.studio-mode .studio-sidebar{position:sticky!important;inset:auto!important;top:85px!important;width:100%!important;height:auto!important;max-height:72dvh!important;min-height:0!important;overflow:auto!important}
+.studio-mode .studio-page-item{min-height:50px!important}
+.studio-mode .studio-page-item strong{font-size:15px!important}.studio-mode .studio-page-item small{font-size:11px!important;opacity:.8!important}
+.studio-mode .studio-new-page{font-size:12px!important;min-height:44px!important;letter-spacing:0!important}
+.split-mode .index-panel{position:fixed!important;top:80px!important;right:12px!important;width:min(360px,calc(100vw - 24px))!important;max-height:75dvh!important;z-index:100!important}
+@media(max-width:760px){
+ .cover-scene .physical-desk .cover{width:min(88vw,480px,70dvh)!important}
+ .split-mode .split-toolbar{justify-content:center!important;padding:8px!important;gap:6px!important}
+ .split-mode .brand{margin-right:auto!important}
+ .split-mode .toolbar-actions{justify-content:center!important}
+ .split-mode .mode-switch{order:3!important;flex:1 0 100%!important;justify-content:center!important}
+ .split-mode .mode-switch button{flex:1!important;justify-content:center!important}
+ .split-mode .reader-title,.split-mode .studio-title{padding:16px 10px 8px!important}
+ .split-mode .split-desk,.reader-mode .split-desk,.studio-mode .split-desk{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important;padding:8px 12px 20px!important;gap:12px!important}
+ .split-mode .book-stage,.reader-mode .book-stage{grid-column:1!important;grid-row:auto!important;width:100%!important}
+ .split-mode .paper-base{min-height:520px!important}
+ .split-mode .paper{padding:24px 20px!important}
+ .split-mode .entry-text,.split-mode .entry-editor{font-size:21px!important;min-height:180px!important}
+ .split-mode .entry-editor{min-height:280px!important}
+ .split-mode .dedication-lines,.split-mode .dedication-editor{font-size:20px!important}
+ .reader-mode .split-desk .nav{position:relative!important;top:auto!important;grid-row:2!important;grid-column:1!important;width:48px!important}
+ .reader-mode .nav.prev{justify-self:start!important}.reader-mode .nav.next{justify-self:end!important}
+ .studio-mode .studio-sidebar{position:relative!important;top:auto!important;max-height:230px!important;width:100%!important}
+ .split-mode .media-photo img,.split-mode .dedication-photo-frame img{max-height:600px!important}
+ .split-mode .bottom-bar{justify-content:center!important}
+ .split-mode .hint{margin:0!important}
+}
+@media print{html,body,.split-mode{background:#fff!important}.split-mode .paper{box-shadow:none!important}.split-mode .split-desk{display:block!important}.studio-sidebar{display:none!important}}
