@@ -243,3 +243,70 @@ body{min-height:100dvh!important}
  .split-mode .hint{margin:0!important}
 }
 @media print{html,body,.split-mode{background:#fff!important}.split-mode .paper{box-shadow:none!important}.split-mode .split-desk{display:block!important}.studio-sidebar{display:none!important}}
+
+
+/* A keepsake, not a dashboard: editorial welcome and interactive memory shelf. */
+.deka-welcome,.deka-library{position:relative;isolation:isolate;min-height:100dvh;width:100%;overflow:hidden;background:radial-gradient(ellipse at 85% 10%,#713e58 0,transparent 45%),radial-gradient(ellipse at 8% 80%,#3c294b 0,transparent 45%),#211523;color:#fff0e9;font-family:system-ui,sans-serif;display:flex;flex-direction:column;padding:clamp(20px,4vw,48px)}
+.deka-welcome-top,.deka-library-top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1180px;width:100%;margin:0 auto;font-size:12px;letter-spacing:.12em}
+.deka-welcome-top>span:first-child,.deka-brand-button{display:flex;align-items:center;gap:9px;font-weight:700;color:#f8c7d9}
+.deka-welcome-top>span:last-child{color:#edc5d7;font-size:10px;letter-spacing:.16em}
+.deka-welcome-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:clamp(30px,6vw,100px);max-width:1120px;width:100%;margin:auto;padding:40px 0;flex:1}
+.deka-kicker{font:600 11px/1.5 system-ui,sans-serif;letter-spacing:.22em;color:#f1bed0}
+.deka-welcome-copy h1,.deka-library-hero h1{font:500 clamp(52px,7vw,96px)/.99 'Cormorant Garamond',Georgia,serif;letter-spacing:-.035em;margin:17px 0 20px;color:#fff0e9}
+.deka-welcome-copy h1 em,.deka-library-hero h1 em{font-weight:500;color:#edb2c9}
+.deka-welcome-copy p,.deka-library-hero p{font:400 clamp(15px,1.6vw,18px)/1.7 system-ui,sans-serif;color:#e7cbd5;max-width:480px;margin:0 0 26px}
+.deka-primary,.deka-secondary,.deka-soft-button,.deka-brand-button{border:1px solid #ffe5ed55;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;min-height:56px;padding:14px 20px;border-radius:16px;font:600 15px/1.3 system-ui,sans-serif;transition:transform .25s ease,box-shadow .25s ease,background .25s ease}
+.deka-primary{color:#442639;background:linear-gradient(145deg,#ffe4e7,#e0a7bf);box-shadow:0 12px 30px #120b1a66,inset 0 1px #fff9}
+.deka-secondary,.deka-soft-button{color:#fff1eb;background:#ffffff0c;box-shadow:inset 0 1px #fff2}
+.deka-brand-button{background:none;border:0;padding:8px 0;min-height:48px;justify-content:flex-start;font-weight:700}
+.deka-brand-button span{font-size:12px;color:#e3becd;font-weight:400}
+.deka-primary:hover,.deka-secondary:hover,.deka-soft-button:hover{transform:translateY(-2px);box-shadow:0 14px 30px #10091a66}
+.deka-primary:active,.deka-secondary:active,.deka-soft-button:active{transform:scale(.98)}
+.deka-primary:disabled,.deka-keepsake:disabled{cursor:wait}
+.deka-open-button{width:min(100%,310px);justify-content:space-between}
+.deka-welcome-note{display:flex;gap:8px;align-items:center;color:#edc5d7;margin-top:20px;font:italic 18px Georgia,serif}
+.deka-welcome-art{position:relative;display:grid;place-items:center;min-height:430px;perspective:1600px}
+.deka-keepsake{position:relative;width:min(340px,85%);aspect-ratio:4/5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;border-radius:9px 25px 25px 9px;border:1px solid #e8b2c966;background:linear-gradient(100deg,#63344d,transparent 10%,#ffffff12 45%,transparent 70%),linear-gradient(145deg,#b86a87,#713b5a 65%,#4e2b46);box-shadow:8px 9px 0 #e3c6bc,12px 14px 0 #6f425d,18px 35px 65px #10081699,inset 0 1px #fff5;transform-origin:left center;cursor:pointer;color:#ffe7d9;overflow:visible;backface-visibility:hidden}
+.deka-book-border{position:absolute;inset:16px;border:1px solid #f6cfbd88;border-radius:5px 17px 17px 5px;pointer-events:none}
+.deka-book-spine{position:absolute;inset:0 auto 0 0;width:22px;border-right:1px solid #f9d1c448;background:linear-gradient(90deg,#45213766,#fff2,transparent);border-radius:inherit}
+.deka-book-emblem{display:grid;place-items:center;width:76px;height:76px;border:1px solid #f9d5c4;border-radius:50%;font:32px Georgia,serif;box-shadow:inset 0 0 0 5px #ffffff0c}
+.deka-book-name{font:500 clamp(46px,7vw,68px)/1 Georgia,serif;letter-spacing:.13em;padding-left:.13em;text-shadow:0 2px #3f203d44}
+.deka-book-script{font:28px 'Parisienne',cursive}
+.deka-book-date{font:10px system-ui,sans-serif;letter-spacing:.24em;margin-top:16px}
+.deka-book-ribbon{position:absolute;bottom:-27px;right:45px;height:95px;width:20px;background:linear-gradient(90deg,#915365,#eeb0ba,#915365);clip-path:polygon(0 0,100% 0,100% 100%,50% 87%,0 100%)}
+.deka-note-card{position:absolute;bottom:0;right:0;max-width:190px;padding:16px 20px;background:#fff1df;color:#79495d;font:italic 19px/1.35 Georgia,serif;transform:rotate(7deg);box-shadow:0 10px 30px #10081655;border-radius:3px;pointer-events:none}
+.deka-note-card span{display:block;font:25px Georgia,serif;margin-bottom:4px}
+.deka-welcome-footer,.deka-library-footer{display:flex;justify-content:center;align-items:center;gap:12px;text-align:center;font-size:10px;letter-spacing:.15em;color:#dfb9cc;padding:18px 0 0}
+.deka-welcome-orb{position:absolute;z-index:-1;width:35vw;aspect-ratio:1;border-radius:50%;background:#a55d7a12;border:1px solid #ffdce51a;pointer-events:none}
+.orb-one{right:-8%;top:-12%}.orb-two{left:-15%;bottom:-20%}
+.deka-library{gap:28px}
+.deka-library-hero{max-width:1180px;width:100%;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:32px;align-items:center;padding:clamp(22px,4vw,48px);border:1px solid #ffe3eb26;border-radius:30px;background:linear-gradient(145deg,#ffffff0e,#ffffff03);box-shadow:inset 0 1px #fff2,0 24px 60px #10091a33}
+.deka-library-hero h1{font-size:clamp(44px,5.5vw,76px)}
+.deka-primary-actions{display:flex;flex-wrap:wrap;gap:12px}
+.deka-love-letter{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:260px;width:100%;border:0;background:transparent;color:#793f59;cursor:pointer;transition:transform .3s ease}
+.deka-love-letter:hover{transform:translateY(-5px)}
+.deka-letter-fold{position:absolute;width:94%;height:60%;bottom:35px;border-radius:8px;background:linear-gradient(145deg,#d69ab6,#ae668e);box-shadow:0 14px 28px #140a1d66;transform:rotate(-4deg)}
+.deka-letter-paper{position:relative;width:82%;padding:24px 14px 42px;background:#fff0df;border:1px solid #d7aeb0;box-shadow:0 8px 16px #2b132955;transform:rotate(3deg);display:flex;flex-direction:column;gap:10px;align-items:center;z-index:1}
+.deka-letter-paper .deka-kicker{color:#925d72;font-size:10px}
+.deka-letter-script{font:clamp(28px,4vw,44px)/1.1 'Parisienne',cursive}
+.deka-wax{z-index:2;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 25% 20%,#d48da4,#944661);color:#ffe2d6;border:3px double #e6afc0;margin-top:-30px;box-shadow:0 4px 12px #47263d55;font:20px Georgia,serif}
+.deka-letter-caption{color:#f8d7e4;display:flex;align-items:center;gap:8px;font-size:14px;margin-top:16px}
+.deka-library-shelf{width:100%;max-width:1180px;margin:0 auto}
+.deka-section-title{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:16px;color:#e5c6d4;font-size:13px}
+.deka-section-title h2{font:500 clamp(30px,4vw,43px)/1.1 'Cormorant Garamond',Georgia,serif;color:#fff1e9;margin:5px 0 0}
+.deka-shelf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.deka-memory-tile{display:grid;grid-template-columns:48px minmax(0,1fr) 22px;grid-template-rows:auto auto;align-items:center;gap:5px 12px;text-align:left;min-height:108px;padding:16px;border:1px solid #ffe2eb2b;border-radius:18px;background:#ffffff0d;color:#ffede8;cursor:pointer;transition:background .25s ease,transform .25s ease}
+.deka-memory-tile>svg:first-child,.deka-memory-tile>img{grid-column:1;grid-row:1/3;width:48px;height:48px;padding:10px;border-radius:12px;background:#e6a8c121;color:#f5c3d5}
+.deka-memory-tile>img{object-fit:cover;padding:0}
+.deka-memory-tile strong{grid-column:2;grid-row:1;font:600 15px/1.3 system-ui,sans-serif}
+.deka-memory-tile small{grid-column:2;grid-row:2;color:#e5c2d1;font:12px/1.4 system-ui,sans-serif}
+.deka-memory-tile>svg:last-child{grid-column:3;grid-row:1/3}
+.deka-memory-tile:hover{background:#ffffff18;transform:translateY(-3px)}
+.deka-add-tile{border-style:dashed;background:#e9a8c514}
+.deka-library-footer{margin-top:auto}
+.deka-welcome button:focus-visible,.deka-library button:focus-visible{outline:3px solid #ffe0ef;outline-offset:4px}
+.split-mode .toolbar-actions>button{min-height:48px!important;padding:9px 14px!important;font-size:13px!important;gap:7px!important}
+.split-mode .mode-switch button{min-height:48px!important;font-size:14px!important;padding:10px 18px!important}
+.split-mode .bottom-bar button,.split-mode .studio-new-page{min-height:48px!important;font-size:14px!important}
+@media(max-width:760px){.deka-welcome,.deka-library{padding:18px 16px;gap:20px}.deka-welcome-layout{display:flex;flex-direction:column;align-items:stretch;gap:16px;padding:26px 0 14px}.deka-welcome-copy h1{font-size:clamp(48px,11vw,68px);margin:10px 0 12px}.deka-welcome-copy p{font-size:15px;margin-bottom:16px}.deka-welcome-note{margin-top:12px}.deka-welcome-art{min-height:285px;margin-top:5px}.deka-keepsake{width:min(220px,64vw);gap:12px}.deka-book-emblem{width:48px;height:48px;font-size:22px}.deka-book-name{font-size:40px}.deka-book-script{font-size:23px}.deka-book-date{font-size:8px;margin-top:6px}.deka-note-card{font-size:15px;max-width:135px;padding:10px 12px;right:3px;bottom:5px}.deka-welcome-footer{font-size:9px;gap:7px;letter-spacing:.08em}.deka-library-hero{grid-template-columns:1fr;padding:22px 18px;gap:10px;border-radius:24px}.deka-library-hero h1{font-size:clamp(43px,10vw,60px)}.deka-primary-actions{display:grid;grid-template-columns:1fr;gap:10px}.deka-primary-actions button{justify-content:space-between;width:100%}.deka-love-letter{min-height:220px;max-width:330px;margin:auto}.deka-shelf-grid{grid-template-columns:1fr;gap:10px}.deka-memory-tile{min-height:84px}.deka-brand-button span{display:none}.deka-soft-button{min-height:48px;padding:10px 13px;font-size:13px}.split-mode .toolbar-actions>button{min-height:46px!important;padding:8px!important;font-size:11px!important;gap:4px!important}.split-mode .toolbar-actions>button svg{width:17px!important;height:17px!important}.split-mode .toolbar-actions>button{flex:1 0 auto!important}.split-mode .toolbar-actions{width:100%!important;order:2!important}.split-mode .mode-switch{order:1!important;flex:1 1 auto!important}.split-mode .mode-switch button{font-size:12px!important;padding:8px!important}.split-mode .brand{flex:0 0 auto!important}}
+@media(prefers-reduced-motion:reduce){.deka-welcome *,.deka-library *{transition:none!important;animation:none!important}}
