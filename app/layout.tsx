@@ -16,6 +16,7 @@ import './mode-home-mobile.css';
 import './refinement.css';
 import './notebook-enhancements.css';
 import './touch-transition.css';
+import './deka-quality.css';
 import ConfirmProvider from './confirm-provider';
 
 export const metadata: Metadata = {
