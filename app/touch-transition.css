@@ -488,3 +488,36 @@ html,body,.mode-shell{background:var(--love-night)!important}
 @media(max-width:850px),(pointer:coarse) and (orientation:portrait){.love-gateway,.love-world{padding:18px 16px;gap:24px}.love-gateway-layout{grid-template-columns:1fr;gap:10px;padding:20px 0}.love-gateway-copy h1{font-size:clamp(62px,12vw,92px);margin:12px 0 16px}.love-gateway-copy p{margin-bottom:16px}.love-gateway-art{min-height:330px}.love-magic-book{width:min(225px,63vw);gap:12px}.love-book-emblem{width:70px;height:70px}.love-book-emblem svg{width:34px;height:34px}.love-book-title{font-size:53px}.love-book-script{font-size:22px}.love-book-label{font-size:8px}.love-floating-note{font-size:19px;padding:11px 14px}.love-world-hero{grid-template-columns:1fr;gap:28px;padding:24px 20px}.love-hero-copy h1{font-size:clamp(52px,10vw,78px)}.love-actions{display:grid;grid-template-columns:1fr;gap:10px}.love-actions button{justify-content:space-between;min-height:60px}.love-polaroid{width:min(230px,85%)}.love-memory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.love-stat-strip{font-size:12px}.love-section-head h2{font-size:43px}.love-promise-strip{padding:17px}.love-world-footer{font-size:10px}}
 @media(max-width:460px){.love-memory-grid{grid-template-columns:1fr}.love-memory>img,.love-memory-art{height:190px}.love-gateway-art{min-height:300px}.love-gateway-copy h1{font-size:64px}.love-gateway-copy>.love-button-main{width:100%}.love-logo{font-size:32px}.love-overline{font-size:9px}.love-world-hero{border-radius:22px}.love-promise-strip strong{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.love-stars span,.love-satellite{animation:none!important}.love-gateway *,.love-world *{transition:none!important;animation:none!important}}
+
+/* DEKA keepsake edition: targeted, mobile-first refinements. */
+.love-gateway {background:radial-gradient(ellipse at 74% 42%,#764252 0%,transparent 55%),#321e2b; padding-inline:clamp(20px,5vw,64px)}
+.love-gateway-layout {gap:clamp(20px,5vw,72px);padding-block:clamp(22px,4vh,48px)}
+.love-gateway-copy h1 {font-size:clamp(52px,7vw,94px);line-height:.98;text-wrap:balance}
+.love-gateway-copy p {max-width:36ch;line-height:1.65}
+.love-magic-book {background:linear-gradient(90deg,#542b3b 0%,#744052 7%,transparent 13%),repeating-linear-gradient(105deg,#ffffff05 0 1px,transparent 1px 4px),#995c70;box-shadow:4px 5px 0 #f4dec9,8px 9px 0 #aa7f80,12px 13px 0 #542b3b,18px 25px 42px #190d18a0;transform-origin:left center}
+.love-orbit-line {border-style:dashed;opacity:.45}
+.love-stars span,.love-satellite {animation:none}
+.love-floating-note {font-size:clamp(18px,2.1vw,24px);right:2%;bottom:4%;background:#f9e4cc}
+.love-world button,.love-gateway button,.split-mode button {touch-action:manipulation}
+.love-world button:focus-visible,.love-gateway button:focus-visible,.split-mode button:focus-visible,.split-mode textarea:focus-visible,.split-mode input:focus-visible {outline:2px solid #b56d87!important;outline-offset:4px!important}
+.split-mode .entry-text,.split-mode .dedication-lines {overflow-wrap:anywhere;white-space:pre-wrap}
+.split-mode .nav {min-width:44px!important;min-height:44px!important}
+.love-memory-grid>* {min-width:0}
+@media(max-width:600px){
+.love-gateway {padding:18px 20px max(18px,env(safe-area-inset-bottom))}
+.love-gateway-layout {display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:16px 0}
+.love-gateway-copy h1 {font-size:clamp(45px,12vw,67px);margin:10px 0 12px}
+.love-gateway-copy p {font-size:15px;margin:0 0 14px}
+.love-gateway-caption {font-size:16px;margin-top:9px}
+.love-gateway-art {min-height:260px}
+.love-magic-book {width:min(190px,54vw);gap:10px}
+.love-book-title {font-size:43px}
+.love-book-emblem {width:56px;height:56px}
+.love-book-emblem svg {width:27px;height:27px}
+.love-book-script {font-size:19px}
+.love-book-ribbon {height:54px;bottom:-14px}
+.love-floating-note {right:0;bottom:0;font-size:17px;padding:9px 12px}
+.love-world-footer {padding-top:10px}
+.split-mode .toolbar-actions {gap:8px!important}
+}
+@media(prefers-reduced-motion:reduce){.love-magic-book,.love-gateway-copy {transition:none!important;animation:none!important}}
