@@ -1,0 +1,25 @@
+/* DEKA: final interaction and responsive accessibility layer. */
+:where(.love-gateway,.love-world,.split-mode) button:focus-visible{outline:3px solid #e9a8c0;outline-offset:4px}
+.love-gateway .love-button-main,.love-world .love-button-main,.love-world .love-button-soft{min-height:54px;white-space:normal;line-height:1.35}
+.split-mode .toolbar-actions button,.split-mode .mode-switch button,.split-mode .studio-tools button,.split-mode .studio-new-page,.split-mode .love-button,.split-mode .new-entry{min-height:44px}
+.split-mode .nav{min-width:44px;min-height:44px}
+.split-mode .entry-text,.split-mode .dedication-lines{overflow-wrap:anywhere}
+.split-mode .media-card audio{max-width:100%;min-width:0}
+.love-gateway .love-gateway-layout{gap:clamp(24px,5vw,72px)}
+.love-gateway .love-gateway-caption{line-height:1.6}
+@media(max-width:600px){
+.love-gateway,.love-world{padding:18px 16px 24px}
+.love-gateway .love-gateway-layout{padding:24px 0;gap:22px}
+.love-gateway .love-gateway-copy h1{font-size:clamp(48px,13vw,76px);line-height:1}
+.love-gateway .love-gateway-copy p{font-size:16px;line-height:1.65}
+.love-gateway .love-gateway-art{min-width:0}
+.love-world .love-actions{display:flex;flex-direction:column;align-items:stretch}
+.split-mode .toolbar-actions{flex-wrap:wrap;justify-content:center}
+.split-mode .split-toolbar{height:auto;min-height:64px;gap:8px;flex-wrap:wrap;padding:10px}
+.split-mode .mode-switch{max-width:100%}
+.split-mode .bottom-bar{height:auto;min-height:54px;gap:8px}
+.split-mode .studio-tools{flex-wrap:wrap}
+.split-mode .studio-sidebar{min-width:0;max-width:100%}
+.split-mode .media-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){.love-gateway *, .love-world *, .split-mode *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
