@@ -1,28 +1,24 @@
-import type { Metadata } from 'next';
-import './globals.css';
-import './notebook-overrides.css';
-import './notebook-polish.css';
-import './cover.css';
-import './love-redesign.css';
-import './opening-page.css';
-import './preview-mode.css';
-import './preview-love-note.css';
-import './first-page.css';
-import './romance-interactions.css';
-import './love-atmosphere.css';
-import './toolbar-guide.css';
-import './mode-home-redesign.css';
-import './mode-home-mobile.css';
-import './refinement.css';
-import './notebook-enhancements.css';
-import './touch-transition.css';
-import ConfirmProvider from './confirm-provider';
-
+import type { Metadata, Viewport } from 'next';
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/fraunces/wght-italic.css';
+import '@fontsource-variable/nunito-sans';
+import '@fontsource/caveat/latin-500.css';
+import './journal.css';
 export const metadata: Metadata = {
-  title: 'DEKA NOTEBOOK',
-  description: 'A private little notebook for two hearts.',
+  title: 'DEKA · Our Little Universe',
+  description: 'A diary for two, one page at a time.',
+  robots: { index: false, follow: false },
 };
-
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body><ConfirmProvider />{children}</body></html>;
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#191a37',
+};
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  );
 }
