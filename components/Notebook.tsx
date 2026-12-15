@@ -114,6 +114,7 @@ export default function Notebook({ session: s, initialWrite, sound, toggle, lock
   const [seen, setSeen] = useState('');
   const [opening, openBook] = useState(initialWrite);
   const [inRoom, setInRoom] = useState(!initialWrite);
+  const [readingOnly, setReadingOnly] = useState(false);
   const [loading, busy] = useState(false),
     [drag, setDrag] = useState(false);
   const start = useRef<[number, number] | null>(null),
@@ -159,6 +160,7 @@ export default function Notebook({ session: s, initialWrite, sound, toggle, lock
   useEffect(() => {
     if (s.status === 'conflict') {
       setInRoom(false);
+      setReadingOnly(false);
       show('conflict');
     }
   }, [s.status]);
@@ -179,13 +181,14 @@ export default function Notebook({ session: s, initialWrite, sound, toggle, lock
   useEffect(() => {
     window.scrollTo(0, 0);
     article.current?.querySelectorAll('.leaf').forEach((el) => (el.scrollTop = 0));
-  }, [index, write, preview, inRoom]);
+  }, [index, write, preview, inRoom, readingOnly]);
   function open(name: Dialog | null) {
     setError('');
     show(name);
   }
   function navigate(i: number, editing = write, animate = false) {
     if (i < 0 || i >= total || loading) return;
+    if (editing) setReadingOnly(false);
     if (
       animate &&
       i !== index &&
@@ -236,6 +239,7 @@ export default function Notebook({ session: s, initialWrite, sound, toggle, lock
   }
   function leave() {
     if (s.dirty || loading) {
+      setReadingOnly(false);
       open('status');
       return;
     }
@@ -346,6 +350,7 @@ export default function Notebook({ session: s, initialWrite, sound, toggle, lock
           navigate(index - 1, false, true);
         }
       }
+      if (readingOnly) return;
       if (e.key.toLowerCase() === 'e') navigate(index, true);
       if (e.key.toLowerCase() === 'h') open('love');
       if (e.key === 'Escape' && write) navigate(index, false);
@@ -376,7 +381,8 @@ export default function Notebook({ session: s, initialWrite, sound, toggle, lock
           <span className="tape" />
           <button
             className={'polaroid' + (drag ? ' dragged' : '')}
-            onClick={() => (src ? open('photo') : edit ? photo.current?.click() : open('gallery'))}
+            aria-disabled={readingOnly && !src ? true : undefined}
+            onClick={() => { if (src) open('photo'); else if (!readingOnly) { if (edit) photo.current?.click(); else open('gallery'); } }}
             onDragOver={(ev) => {
               ev.preventDefault();
               if (edit) setDrag(true);
@@ -389,7 +395,7 @@ export default function Notebook({ session: s, initialWrite, sound, toggle, lock
             }}
           >
             <span className="visually-hidden">
-              {src ? 'View whole photo' : edit ? 'Choose photo' : 'Open gallery'},{' '}
+              {src ? 'View whole photo' : readingOnly ? 'Diary illustration' : edit ? 'Choose photo' : 'Open gallery'},{' '}
             </span>
             <span className={'picture' + (src ? '' : ' default-art')}>
               {e && !src ? (
@@ -652,8 +658,10 @@ export default function Notebook({ session: s, initialWrite, sound, toggle, lock
       {body}
     </Modal>
   );
-  function enterReader(editing = false, target = index, panelName: Dialog | null = null) {
+  function enterReader(editing = false, target = index, panelName: Dialog | null = null, finalView = !editing && (!panelName || panelName === 'pages')) {
+    if (loading) return;
     setInRoom(false);
+    setReadingOnly(finalView && !editing);
     openBook(false);
     navigate(Math.min(Math.max(target, 0), total - 1), editing);
     if (panelName) open(panelName);
@@ -671,16 +679,25 @@ export default function Notebook({ session: s, initialWrite, sound, toggle, lock
       onRead={() => enterReader(false)} onWrite={() => enterReader(true)}
       onGallery={() => enterReader(false, index, 'gallery')} onPages={() => enterReader(false, index, 'pages')}
       onPage={(i) => enterReader(false, i)} onStatus={() => enterReader(false, index, s.status === 'conflict' ? 'conflict' : 'status')}
-      onLock={() => { if (s.dirty || loading) { setInRoom(false); open('status'); } else leave(); }} />;
+      onLock={() => { if (s.dirty || loading) { setInRoom(false); setReadingOnly(false); open('status'); } else leave(); }} />;
   }
   const old = turn?.prior ?? index;
   const left = turn?.forward ? old : index,
     right = turn && !turn.forward ? old : index;
   return (
-    <main className="room">
+    <main className={'room' + (readingOnly ? ' final-reader' : '')}>
+      <style>{finalReaderCss}</style>
       <a href="#spread" className="skip">
         Skip to diary
       </a>
+      {readingOnly ? (
+        <header className="final-reader-bar" aria-label="Final diary reading view">
+          <button className="frost icon" aria-label="Back to diary room" title="Back to diary room" onClick={returnToRoom} disabled={loading}><ArrowLeft size={19}/></button>
+          <div className="final-reader-brand"><span>DEKA <Heart size={12} fill="currentColor"/></span><small>Our little universe</small></div>
+          <button className="frost icon final-reader-sound" aria-pressed={sound} aria-label="Page sound" title="Page sound" onClick={toggle}>{sound ? <Volume2 size={18}/> : <VolumeX size={18}/>}</button>
+          <button className="frost final-reader-edit" aria-label="Edit diary in workspace" title="Open editing workspace" disabled={loading || !!turn} onClick={() => enterReader(true, index, null, false)}><PenLine size={17}/><span>Edit</span></button>
+        </header>
+      ) : (<>
       <header className="topbar">
         <button title="Close diary" aria-label="DEKA, close diary" onClick={leave}>
           <Mark />
@@ -730,8 +747,9 @@ export default function Notebook({ session: s, initialWrite, sound, toggle, lock
           </button>
         </div>
       </header>
-      <div style={{display:'flex', justifyContent:'center', width:'100%', margin:'8px auto 0'}}>
-        <button className="frost" onClick={returnToRoom} disabled={loading || s.status === 'conflict'} style={{minHeight:44, padding:'8px 20px', fontSize:14, boxShadow:'inset 0 1px 1px #ffffff35, 0 5px 18px #170c2926'}}><ArrowLeft size={17}/> Our diary room <Heart size={15}/></button>
+      <div style={{display:'flex', justifyContent:'center', flexWrap:'wrap', gap:8, width:'100%', margin:'8px auto 0'}}>
+        <button className="frost" onClick={returnToRoom} disabled={loading || s.status === 'conflict'} style={{minHeight:44, padding:'8px 14px', fontSize:13}}><ArrowLeft size={17}/> Diary room</button>
+        <button className="peach" onClick={() => enterReader(false, index, null, true)} disabled={loading || s.status === 'conflict' || !!turn} style={{minHeight:44, padding:'8px 14px', fontSize:13}}><BookOpen size={17}/> Final diary</button>
       </div>
       <div className="control">
         <button className="frost" onClick={() => open('pages')}>
@@ -755,6 +773,7 @@ export default function Notebook({ session: s, initialWrite, sound, toggle, lock
           New page
         </button>
       </div>
+      </>)}
       <div
         className={'binding' + (write ? ' desk' : '') + (entry?.date === BIRTHDAY ? ' birthday' : '')}
       >
@@ -833,9 +852,9 @@ export default function Notebook({ session: s, initialWrite, sound, toggle, lock
         </article>
       </div>
       <footer className="pager">
-        {saveButton}
+        {!readingOnly && saveButton}
         <div>{navigation}</div>
-        <button
+        {!readingOnly && <button
           className="icon frost sound"
           aria-label="Page sound"
           title="Page sound"
@@ -843,7 +862,7 @@ export default function Notebook({ session: s, initialWrite, sound, toggle, lock
           onClick={toggle}
         >
           {sound ? <Volume2 /> : <VolumeX />}
-        </button>
+        </button>}
       </footer>
       <input
         type="file"
@@ -912,7 +931,7 @@ export default function Notebook({ session: s, initialWrite, sound, toggle, lock
               ))}
             </div>
             {!matches.length && <p>No pages found. Try a date or a shorter phrase.</p>}
-            <div className="row">
+            {!readingOnly && <div className="row">
               <button className="soft" onClick={jumpBirthday}>
                 <Cake />
                 {entries.some((e) => e.date === BIRTHDAY) ? 'Birthday' : 'Add birthday'}
@@ -921,7 +940,7 @@ export default function Notebook({ session: s, initialWrite, sound, toggle, lock
                 <Plus />
                 New page
               </button>
-            </div>
+            </div>}
           </>,
         )}
       {dialog === 'gallery' &&
@@ -1255,3 +1274,23 @@ export default function Notebook({ session: s, initialWrite, sound, toggle, lock
     </main>
   );
 }
+
+const finalReaderCss = `
+.final-reader{gap:12px}
+.final-reader-bar{width:var(--desk-width);margin:0 auto;display:flex;align-items:center;gap:8px;min-height:48px}
+.final-reader-brand{flex:1;min-width:0;text-align:center;display:grid;gap:2px;color:#ffead0}
+.final-reader-brand span{font:500 22px/1.1 var(--display);letter-spacing:.12em;white-space:nowrap}
+.final-reader-brand span svg{vertical-align:baseline;color:#ffb9ae}
+.final-reader-brand small{color:#e9c4c9;font-size:11px;white-space:nowrap}
+.final-reader-bar .frost{box-shadow:inset 0 1px 1px #ffffff28,0 5px 18px #160e2d33;background:linear-gradient(150deg,#ffffff22,#ffffff04),#241c377d}
+.final-reader-edit{min-height:44px;font-size:13px;padding:8px 13px;gap:6px}
+.final-reader .binding{margin-top:0}
+.final-reader .spread{--height:clamp(490px,calc(100dvh - 163px),980px)}
+.final-reader .pager{justify-content:center;margin-top:10px;margin-bottom:0}
+.final-reader .pager>div{box-shadow:inset 0 1px #fff4e12b,0 5px 20px #130a2c33}
+.final-reader .polaroid[aria-disabled=true]{cursor:default}
+.final-reader .polaroid[aria-disabled=true]:active{transform:none}
+@media(max-width:780px){.final-reader{gap:10px;padding-bottom:0}.final-reader-bar{gap:6px}.final-reader-bar .icon{width:44px;min-height:44px}.final-reader-edit{min-height:44px;padding:8px 11px}.final-reader-brand span{font-size:20px}.final-reader-brand small{font-size:10px}.final-reader .pager{margin-top:0}.final-reader .binding{flex:initial}}
+@media(max-width:340px){.final-reader-edit span{display:none}.final-reader-edit{width:44px;padding:0}.final-reader-brand small{font-size:9px}}
+@media(max-height:530px) and (orientation:landscape){.final-reader .spread{--height:460px}}
+`;
