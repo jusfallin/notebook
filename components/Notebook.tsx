@@ -60,6 +60,7 @@ import { Session } from '../lib/session';
 import { Burst, Flourish, Mark, Modal, Rustle } from './Pieces';
 import Letter from './Letter';
 import DiaryRoom from './DiaryRoom';
+import LiquidTabs from './LiquidTabs';
 const Writer = dynamic(() => import('./Writer'), {
   ssr: false,
   loading: () => <p>Opening the writing desk…</p>,
@@ -702,20 +703,7 @@ export default function Notebook({ session: s, initialWrite, sound, toggle, lock
         <button title="Close diary" aria-label="DEKA, close diary" onClick={leave}>
           <Mark />
         </button>
-        <nav aria-label="Notebook views">
-          <button aria-pressed={!write} onClick={() => navigate(index, false)}>
-            <BookOpen />
-            Our diary
-          </button>
-          <button aria-pressed={write} onClick={() => navigate(index, true)}>
-            <Feather />
-            Writing desk
-          </button>
-          <button onClick={() => open('gallery')}>
-            <Images />
-            Gallery
-          </button>
-        </nav>
+        <LiquidTabs selected={dialog === 'gallery' ? 2 : write ? 1 : 0} disabled={loading} onSelect={(i)=>{if(i===2)open('gallery');else navigate(index,i===1);}} />
         <div className="utility">
           <button
             className="send"

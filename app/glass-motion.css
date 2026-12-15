@@ -67,3 +67,52 @@ body .entry-experience .modal[open],body .room .modal[open]{animation:deka-dialo
 @media(prefers-reduced-transparency:reduce){body .entry-experience .entry-stage,body .deka-retreat .retreat-stage,body .deka-retreat .retreat-shelf,body .entry-experience .frost,body .deka-retreat .retreat-glass,body .room .frost,body .room .topbar nav,body .room .pager>div,body .room .send{background:#30243e;backdrop-filter:none;-webkit-backdrop-filter:none}body .entry-experience .modal,body .room .modal{background:#fff4e9}}
 @media(prefers-reduced-motion:reduce){body .entry-experience *,body .deka-retreat *,body .room *{animation:none!important;transition:none!important}}
 @media print{body .room .topbar nav,body .room .pager>div{background:none;box-shadow:none;backdrop-filter:none}}
+
+/* Reference-inspired moving optical capsule: the underlying icons are rendered
+   twice, clipped and magnified only through the moving lens. No external filter
+   or WebGL dependency; the visual copy is excluded from accessibility. */
+body .room .topbar nav.deka-liquid-nav{
+ display:block;position:relative;overflow:visible;padding:4px;gap:0;
+ min-width:330px;width:clamp(330px,33vw,430px);border-radius:999px;
+ background:linear-gradient(180deg,#ffffff23,#ffffff0d),#322c4080;
+ border:1px solid #fff6eb32;box-shadow:inset 0 1px 1px #ffffff30,0 7px 22px #09051d48;
+ backdrop-filter:blur(12px) saturate(145%);-webkit-backdrop-filter:blur(12px) saturate(145%);
+}
+.liquid-track{position:relative;height:52px;isolation:isolate;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.liquid-visual-grid,.liquid-hit-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.liquid-visual-grid{pointer-events:none}
+.liquid-tab-art{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;font-size:11px;font-weight:750;line-height:1.1;white-space:nowrap;color:inherit}
+.liquid-tab-art svg{width:21px;height:21px;flex:none}
+.liquid-normal{color:#e5dce3;opacity:.84}
+.liquid-lens{position:absolute;inset:0 auto 0 0;width:33.333333%;pointer-events:none;transform-origin:center;z-index:1;border-radius:999px;--lens-lift:0;
+ background:linear-gradient(180deg,rgba(255,245,231,calc(.03 + var(--lens-lift)*.17)),rgba(21,11,31,calc(.6 - var(--lens-lift)*.32)));
+ box-shadow:inset 0 1px 1px #fffaf333,0 3px 8px #0b071d40;}
+.liquid-lens:before{position:absolute;inset:0;content:'';border-radius:inherit;padding:1.35px;pointer-events:none;
+ background:conic-gradient(from 35deg,#fff9f0 0deg,#ffc5d6 42deg,#fff5ec 86deg,#d4b5ff 125deg,#a4e6ff 169deg,#fff4e3 212deg,#ffe39e 262deg,#e3eaff 307deg,#fff9f0 360deg);
+ -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;
+ opacity:var(--lens-lift);}
+.liquid-lens:after{content:'';position:absolute;inset:1px;border-radius:inherit;pointer-events:none;box-shadow:inset 0 2px 2px #fff9f488,inset 0 -2px 2px #eac5ff30;opacity:var(--lens-lift)}
+.liquid-optic-clip{position:absolute;inset:0;pointer-events:none;z-index:2;color:#ff9ca7;overflow:visible;}
+.liquid-magnified{color:inherit;transform-origin:center;}
+.liquid-hit-grid{z-index:3}
+body .room .topbar nav.deka-liquid-nav button,body .room .topbar nav.deka-liquid-nav button[aria-pressed=true]{
+ background:transparent;box-shadow:none;border:none;padding:0;min-width:0;min-height:44px;width:100%;height:100%;color:inherit;border-radius:999px;transition:none!important;transform:none!important;touch-action:pan-y
+}
+body .room .topbar nav.deka-liquid-nav button:focus-visible{outline:2px solid #ffe3ad;outline-offset:1px}
+body .room .topbar nav.deka-liquid-nav button:disabled{cursor:default}
+@media(max-width:780px){body .room .topbar nav.deka-liquid-nav{width:100%;min-width:0;order:3;padding:4px}.liquid-track{height:54px}.liquid-tab-art{font-size:11px}}
+@media(max-width:350px){.liquid-tab-art{font-size:10px}.liquid-tab-art svg{width:19px;height:19px}}
+/* Match the reference's neutral, glossy shell and rose specular press flash
+   without altering the diary's warm editorial colors. */
+body .entry-experience .skyhead .frost,body .deka-retreat .retreat-header .retreat-glass,body .room .final-reader-bar .frost,body .room .utility .frost {
+ position:relative;isolation:isolate;border-color:#fff3e55c;background:linear-gradient(155deg,#ffffff29,#ffffff08 46%,#f5d0e117),#35263f55;box-shadow:inset 0 1px 1px #fffaf088,inset 0 -1px 1px #180d2570,0 5px 20px #0d091e42
+}
+body .entry-experience .skyhead .frost:before,body .deka-retreat .retreat-header .retreat-glass:before,body .room .final-reader-bar .frost:before,body .room .utility .frost:before{
+ content:'';position:absolute;inset:-1px;pointer-events:none;border-radius:inherit;padding:1.4px;
+ background:conic-gradient(from 35deg,#fff3e0,#ffc2d1,#e2d6ff,#a7d9f1,#fff2cf,#fff3e0);
+ -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;
+ opacity:0;transition:opacity 200ms var(--deka-ease-out)
+}
+body .entry-experience .skyhead .frost:active:before,body .deka-retreat .retreat-header .retreat-glass:active:before,body .room .final-reader-bar .frost:active:before,body .room .utility .frost:active:before{opacity:1;transition-duration:80ms}
+@media(prefers-reduced-transparency:reduce){body .room .topbar nav.deka-liquid-nav{background:#342b40;backdrop-filter:none;-webkit-backdrop-filter:none}.liquid-lens{background:#1c152b}.liquid-lens:before,.liquid-lens:after{display:none}}
+@media(prefers-reduced-motion:reduce){.liquid-lens:before,.liquid-lens:after{display:none}}
