@@ -59,6 +59,7 @@ import { hasLocal, localBook } from '../lib/storage';
 import { Session } from '../lib/session';
 import { Burst, Flourish, Mark, Modal, Rustle } from './Pieces';
 import Letter from './Letter';
+import DiaryRoom from './DiaryRoom';
 const Writer = dynamic(() => import('./Writer'), {
   ssr: false,
   loading: () => <p>Opening the writing desk…</p>,
@@ -111,7 +112,8 @@ export default function Notebook({ session: s, initialWrite, sound, toggle, lock
   const [restore, setRestore] = useState<Book | null>(null),
     [local, setLocal] = useState(false);
   const [seen, setSeen] = useState('');
-  const [opening, openBook] = useState(true);
+  const [opening, openBook] = useState(initialWrite);
+  const [inRoom, setInRoom] = useState(!initialWrite);
   const [loading, busy] = useState(false),
     [drag, setDrag] = useState(false);
   const start = useRef<[number, number] | null>(null),
@@ -155,7 +157,10 @@ export default function Notebook({ session: s, initialWrite, sound, toggle, lock
     return () => clearTimeout(t);
   }, [message]);
   useEffect(() => {
-    if (s.status === 'conflict') show('conflict');
+    if (s.status === 'conflict') {
+      setInRoom(false);
+      show('conflict');
+    }
   }, [s.status]);
   useEffect(() => {
     if (!dialog) {
@@ -174,7 +179,7 @@ export default function Notebook({ session: s, initialWrite, sound, toggle, lock
   useEffect(() => {
     window.scrollTo(0, 0);
     article.current?.querySelectorAll('.leaf').forEach((el) => (el.scrollTop = 0));
-  }, [index, write, preview]);
+  }, [index, write, preview, inRoom]);
   function open(name: Dialog | null) {
     setError('');
     show(name);
@@ -317,7 +322,7 @@ export default function Notebook({ session: s, initialWrite, sound, toggle, lock
   }
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (dialog || e.defaultPrevented) return;
+      if (inRoom || dialog || e.defaultPrevented) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
         void s.save();
@@ -647,6 +652,27 @@ export default function Notebook({ session: s, initialWrite, sound, toggle, lock
       {body}
     </Modal>
   );
+  function enterReader(editing = false, target = index, panelName: Dialog | null = null) {
+    setInRoom(false);
+    openBook(false);
+    navigate(Math.min(Math.max(target, 0), total - 1), editing);
+    if (panelName) open(panelName);
+  }
+  function returnToRoom() {
+    if (loading || s.status === 'conflict') return;
+    clearTimeout(timer.current);
+    flip(null);
+    openBook(false);
+    open(null);
+    setInRoom(true);
+  }
+  if (inRoom) {
+    return <DiaryRoom book={book} current={index} status={status} shared={shared} sound={sound} toggle={toggle}
+      onRead={() => enterReader(false)} onWrite={() => enterReader(true)}
+      onGallery={() => enterReader(false, index, 'gallery')} onPages={() => enterReader(false, index, 'pages')}
+      onPage={(i) => enterReader(false, i)} onStatus={() => enterReader(false, index, s.status === 'conflict' ? 'conflict' : 'status')}
+      onLock={() => { if (s.dirty || loading) { setInRoom(false); open('status'); } else leave(); }} />;
+  }
   const old = turn?.prior ?? index;
   const left = turn?.forward ? old : index,
     right = turn && !turn.forward ? old : index;
@@ -704,6 +730,9 @@ export default function Notebook({ session: s, initialWrite, sound, toggle, lock
           </button>
         </div>
       </header>
+      <div style={{display:'flex', justifyContent:'center', width:'100%', margin:'8px auto 0'}}>
+        <button className="frost" onClick={returnToRoom} disabled={loading || s.status === 'conflict'} style={{minHeight:44, padding:'8px 20px', fontSize:14, boxShadow:'inset 0 1px 1px #ffffff35, 0 5px 18px #170c2926'}}><ArrowLeft size={17}/> Our diary room <Heart size={15}/></button>
+      </div>
       <div className="control">
         <button className="frost" onClick={() => open('pages')}>
           <LibraryBig />
