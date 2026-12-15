@@ -676,7 +676,7 @@ export default function Notebook({ session: s, initialWrite, sound, toggle, lock
   }
   if (inRoom) {
     return <DiaryRoom book={book} current={index} status={status} shared={shared} sound={sound} toggle={toggle}
-      onRead={() => enterReader(false)} onWrite={() => enterReader(true)}
+      onRead={() => enterReader(false, index, null, true)} onWrite={() => enterReader(false, index, null, false)}
       onGallery={() => enterReader(false, index, 'gallery')} onPages={() => enterReader(false, index, 'pages')}
       onPage={(i) => enterReader(false, i)} onStatus={() => enterReader(false, index, s.status === 'conflict' ? 'conflict' : 'status')}
       onLock={() => { if (s.dirty || loading) { setInRoom(false); setReadingOnly(false); open('status'); } else leave(); }} />;
