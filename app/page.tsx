@@ -5,6 +5,8 @@ import {
   Feather,
   Heart,
   KeyRound,
+  Eye,
+  EyeOff,
   LockKeyhole,
   Mail,
   MonitorSmartphone,
@@ -23,6 +25,7 @@ export default function Page() {
   const [session, start] = useState<Session | null>(null);
   const [mode, setMode] = useState<'read' | 'write'>('read');
   const [dialog, setDialog] = useState<'signin' | 'note' | null>(null);
+  const [showKey, setShowKey] = useState(false);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [raw, setRaw] = useState('');
@@ -44,6 +47,7 @@ export default function Page() {
   }
   const choose = (write = false) => {
     setMode(write ? 'write' : 'read');
+    setShowKey(false);
     setDialog('signin');
     setError('');
     setRaw('');
@@ -184,17 +188,37 @@ export default function Page() {
               void enter(String(new FormData(event.currentTarget).get('key') || ''));
             }}
           >
-            <label className="field">
-              Diary key
-              <input
-                required
-                name="key"
-                type="password"
-                spellCheck={false}
-                autoComplete="current-password"
-                placeholder="Paste your private key…"
-              />
-            </label>
+            <div className="field">
+              <label htmlFor="diary-key">Diary key</label>
+              <div style={{ position: 'relative' }}>
+                <input
+                  id="diary-key"
+                  required
+                  name="key"
+                  type={showKey ? 'text' : 'password'}
+                  spellCheck={false}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  autoComplete="current-password"
+                  placeholder="Enter your private key…"
+                  style={{ paddingRight: 54 }}
+                />
+                <button
+                  type="button"
+                  aria-label={showKey ? 'Hide diary key' : 'Show diary key'}
+                  aria-controls="diary-key"
+                  title={showKey ? 'Hide diary key' : 'Show diary key'}
+                  onClick={() => setShowKey((shown) => !shown)}
+                  style={{
+                    position: 'absolute', right: 3, top: '50%',
+                    transform: 'translateY(-50%)', width: 44, height: 44,
+                    padding: 0, borderRadius: 12, color: '#70273f',
+                  }}
+                >
+                  {showKey ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                </button>
+              </div>
+            </div>
             {error && (
               <p role="alert" className="error">
                 {error}
