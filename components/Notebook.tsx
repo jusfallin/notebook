@@ -371,9 +371,6 @@ export default function Notebook({ session: s, initialWrite, sound, toggle, lock
           <span className="tape" />
           <button
             className={'polaroid' + (drag ? ' dragged' : '')}
-            aria-label={
-              (src ? 'View whole photo' : edit ? 'Choose photo' : 'Open gallery') + ', ' + label
-            }
             onClick={() => (src ? open('photo') : edit ? photo.current?.click() : open('gallery'))}
             onDragOver={(ev) => {
               ev.preventDefault();
@@ -386,9 +383,12 @@ export default function Notebook({ session: s, initialWrite, sound, toggle, lock
               void attach('image', ev.dataTransfer.files[0]);
             }}
           >
+            <span className="visually-hidden">
+              {src ? 'View whole photo' : edit ? 'Choose photo' : 'Open gallery'},{' '}
+            </span>
             <span className={'picture' + (src ? '' : ' default-art')}>
               {e && !src ? (
-                <span className={'calendar-art' + (birthday ? ' party' : '')} aria-hidden="true">
+                <span className={'calendar-art' + (birthday ? ' party' : '')}>
                   <span className="art-icons">
                     <Star />
                     <Heart />
