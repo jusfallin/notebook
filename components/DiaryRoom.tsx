@@ -49,14 +49,14 @@ export default function DiaryRoom(p: Props) {
       </div>
       <div className="retreat-layout">
         <section className="retreat-stage" aria-label="Diary desk">
-          <div className="retreat-stage-label"><span>01 / OUR LITTLE UNIVERSE</span><Heart size={16}/></div>
+          <div className="retreat-stage-label"><span>01 / THE FINISHED DIARY</span><Heart size={16}/></div>
           <div className="retreat-scene">
             <div className="retreat-halo" aria-hidden="true"/>
             <div className="retreat-desk" aria-hidden="true"/>
             <div className="retreat-lantern" aria-hidden="true"><i/><b/><span/></div>
             <div className="retreat-letter" aria-hidden="true"><Heart fill="currentColor" size={21}/></div>
             <div className="retreat-petals" aria-hidden="true"><i/><i/><i/><i/></div>
-            <button className="retreat-book" onClick={open} disabled={opening} aria-label="Open diary book">
+            <button className="retreat-book" onClick={open} disabled={opening} aria-label="Read final diary">
               <span className="retreat-book-pages" aria-hidden="true"/>
               <span className="retreat-cover">
                 <span className="retreat-cover-frame"/>
@@ -71,28 +71,25 @@ export default function DiaryRoom(p: Props) {
             </button>
           </div>
           <div className="retreat-stage-footer">
-            <div><strong>Every page, a little piece of us.</strong><small>{p.book.entries.length+1} {p.book.entries.length===0?'page':'pages'} · {p.shared?'Shared diary':'On this device'}</small></div>
-            <button className="retreat-open" onClick={open} disabled={opening}>{opening?'Opening…':'Open our diary'}<ArrowRight size={19}/></button>
+            <div><strong>Every page, ready to read.</strong><small>{p.book.entries.length+1} {p.book.entries.length===0?'page':'pages'} · {p.shared?'Shared diary':'On this device'}</small></div>
+            <button className="retreat-open" onClick={open} disabled={opening}>{opening?'Opening…':'Read final diary'}<ArrowRight size={19}/></button>
           </div>
         </section>
-        <aside className="retreat-shelf">
-          <div className="retreat-shelf-head"><span className="retreat-overline">THE MEMORY SHELF</span><h2>Little moments.</h2></div>
-          <button className="retreat-photo" disabled={opening} onClick={p.onGallery}>
+        <aside className="retreat-shelf" aria-label="Editing workspace">
+          <div className="retreat-shelf-head"><span className="retreat-overline"><Feather size={15}/> 02 / THE WRITING STUDIO</span><h2>Make it <em>ours.</em></h2><p>A private desk for the memories we are still making.</p></div>
+          <div className="retreat-photo retreat-static-photo">
             <img src={p.book.dedicationPhoto||'/twilight.webp'} alt="" width={360} height={190}/>
-            <span>Our photographs <ArrowRight size={17}/></span>
-          </button>
-          <div className="retreat-memories">
-            {memories.length ? memories.map(({entry,i}) => <button key={entry.id} className="retreat-memory" disabled={opening} onClick={()=>p.onPage(i)}><span className="retreat-memory-icon">{entry.mood||'♡'}</span><span><strong>{pretty(entry.date)}</strong><small>Read this memory</small></span><ArrowRight size={16}/></button>) :
-            <button className="retreat-memory" disabled={opening} onClick={()=>p.onPage(0)}><span className="retreat-memory-icon"><Heart size={19}/></span><span><strong>To my love</strong><small>Where our story begins</small></span><ArrowRight size={16}/></button>}
+            <span>Our photographs <Heart size={17}/></span>
           </div>
-          <button className="retreat-glass retreat-all" disabled={opening} onClick={p.onPages}><LibraryBig size={18}/> All pages <ArrowRight size={17}/></button>
+          <div className="retreat-tool-preview" aria-label="Available in the editing workspace">
+            <span><BookOpen size={18}/> Our diary</span><span><Feather size={18}/> Writing desk</span><span><Images size={18}/> Gallery</span>
+          </div>
+          <div className="retreat-memories" aria-label="Recent memories">
+            {memories.slice(0,2).map(({entry}) => <div key={entry.id} className="retreat-memory"><span className="retreat-memory-icon">{entry.mood||'♡'}</span><span><strong>{pretty(entry.date)}</strong><small>A saved memory</small></span></div>)}
+          </div>
+          <button className="retreat-workspace" disabled={opening} onClick={p.onWrite}><Feather size={19}/><span>Editing workspace</span><ArrowRight size={19}/></button>
         </aside>
       </div>
-      <footer className="retreat-actions">
-        <button className="retreat-glass" disabled={opening} onClick={p.onWrite}><Feather/><span>Writing desk</span></button>
-        <button className="retreat-glass" disabled={opening} onClick={p.onGallery}><Images/><span>Gallery</span></button>
-        <button className="retreat-glass" disabled={opening} onClick={open}><BookOpen/><span>{p.current>0?'Continue reading':'Read diary'}</span></button>
-      </footer>
       <p className="retreat-fineprint"><Heart size={13}/> Just us, one page at a time.</p>
     </main>
   );
@@ -175,4 +172,56 @@ const roomCss = `
 @media(max-width:360px){.retreat-stage-footer{flex-direction:column;align-items:stretch}.retreat-stage-footer>div{text-align:center}.retreat-header .retreat-status{font-size:10px}.retreat-actions button{flex-direction:column;min-height:56px}.retreat-scene{height:265px}.retreat-book{width:159px;height:215px}}
 @media(prefers-reduced-motion:reduce){.deka-retreat *,.deka-retreat *:before,.deka-retreat *:after{animation:none!important;transition:none!important}.retreat-book{transform:none}}
 @media print{.deka-retreat{display:none}}
+
+/* Full-height, two-destination dashboard, including portrait desktop-site viewports. */
+.deka-retreat{gap:clamp(16px,2.4vh,30px);padding-block:max(22px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-bottom))}
+.retreat-header,.retreat-intro,.retreat-layout,.retreat-fineprint{max-width:1320px}
+.retreat-intro{margin-top:auto;padding:10px 0 2px}
+.retreat-fineprint{margin-bottom:auto;padding:8px 0}
+.retreat-backdrop{background:radial-gradient(ellipse at 24% 15%,#79517b44,transparent 49%),linear-gradient(180deg,#17142caa,#281a3280 46%,#1e142ac7),url('/twilight.webp') center/cover}
+.retreat-layout{align-items:stretch;gap:clamp(14px,2vw,26px)}
+.retreat-stage,.retreat-shelf{position:relative;isolation:isolate;border:1px solid #ffebde80;background:linear-gradient(145deg,#ffffff21 0%,#ffffff08 25%,#dba1c013 66%,#ffffff0c),#2b203bb3;box-shadow:inset 0 1px 1px #fff8eb80,inset 0 -1px 1px #140d2590,0 18px 52px #10091b70;backdrop-filter:blur(18px) saturate(135%);-webkit-backdrop-filter:blur(18px) saturate(135%);overflow:hidden}
+.retreat-stage:before,.retreat-shelf:before{content:'';position:absolute;z-index:-1;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 10%,#fff5e510 27%,transparent 46%);border-radius:inherit}
+.retreat-stage{display:flex;flex-direction:column}
+.retreat-scene{flex:1;min-height:clamp(280px,37vh,470px)}
+.retreat-cover:before{background:linear-gradient(121deg,transparent 8%,#fff2d526 25%,#fff5ed58 36%,#ffc2ba0a 48%,transparent 65%);background-size:170% 100%;animation:retreat-cover-gloss 7s ease-in-out infinite alternate}
+@keyframes retreat-cover-gloss{0%,20%{background-position:100% 0}80%,100%{background-position:0 0}}
+.retreat-glass,.retreat-workspace,.retreat-open{position:relative;isolation:isolate;overflow:hidden;transition:transform .28s cubic-bezier(.2,.85,.2,1),box-shadow .3s,background-color .25s}
+.retreat-glass{background:linear-gradient(165deg,#ffffff32,#ffffff09 48%,#e9a0bc19),#372741b8;border-color:#fff0e25e;box-shadow:inset 0 1px 1px #fffaf17d,inset 0 -1px #10091d90,0 7px 18px #110a2444}
+.retreat-open{background:linear-gradient(171deg,#fff9e7 0%,#ffd6b8 36%,#ffa697 90%);box-shadow:inset 0 2px 1px #fffdf7,inset 0 -2px 2px #993d573d,0 7px 24px #ff9b7a55}
+.retreat-workspace{min-height:54px;border:1px solid #ffcfbc90;justify-content:space-between;padding:12px 18px;color:#fff3e3;background:linear-gradient(165deg,#c7789260,#8c405a26 45%,#4e294b80),#4a2845;box-shadow:inset 0 1px 1px #fff0dd95,inset 0 -2px 3px #200d3090,0 8px 26px #170b2670;font-weight:800;border-radius:18px;margin-top:auto}
+.retreat-workspace:focus-visible{outline:2px solid #ffe0a7;outline-offset:3px}
+.retreat-open:after,.retreat-workspace:after{content:'';pointer-events:none;position:absolute;inset:0;background:linear-gradient(110deg,transparent 15%,#fffdf839 40%,transparent 64%);transform:translateX(-110%);animation:retreat-sheen 9s ease-in-out infinite}
+.retreat-workspace:after{animation-delay:2s}
+@keyframes retreat-sheen{0%,60%{transform:translateX(-110%)}85%,100%{transform:translateX(110%)}}
+.retreat-shelf-head h2 em{color:#ffc6ad;font-weight:400}
+.retreat-shelf-head p{margin:8px 0 0;color:#efd3d5;font-size:13px}
+.retreat-static-photo{cursor:default;overflow:hidden;border:1px solid #ffefcf}
+.retreat-static-photo img{display:block}
+.retreat-tool-preview{display:flex;flex-wrap:wrap;gap:6px;color:#ffe7de}
+.retreat-tool-preview span{display:flex;align-items:center;gap:5px;padding:7px 9px;border:1px solid #ffdac22e;border-radius:12px;background:#ffffff0e;font-size:11px;font-weight:700}
+.retreat-tool-preview svg{width:15px;height:15px;color:#f6c1ad}
+.retreat-memories .retreat-memory{cursor:default}
+.retreat-stage-footer{margin-top:auto}
+@media(hover:hover){.retreat-workspace:not(:disabled):hover{transform:translateY(-3px);box-shadow:inset 0 1px #fff1d3,0 12px 32px #15071a99}.retreat-glass:not(:disabled):hover{transform:translateY(-2px)}}
+.retreat-workspace:not(:disabled):active,.retreat-open:not(:disabled):active{transform:scale(.96)}
+@media(min-width:761px) and (max-aspect-ratio:4/5){
+ .deka-retreat{padding:clamp(24px,4vw,54px);gap:clamp(24px,3vw,38px)}
+ .retreat-header{min-height:clamp(64px,8vw,90px)}
+ .retreat-header .mark{font-size:clamp(32px,4vw,46px)}
+ .retreat-header .mark svg{width:clamp(52px,6vw,70px);height:auto}
+ .retreat-header .retreat-icon{width:clamp(62px,8vw,85px);min-height:clamp(62px,8vw,85px)}
+ .retreat-status{font-size:clamp(17px,2.3vw,23px);padding:12px 18px;min-height:55px}
+ .retreat-intro{margin-top:auto}.retreat-intro h1{font-size:clamp(64px,9vw,110px)}.retreat-intro p{font-size:clamp(21px,2.8vw,30px)}.retreat-overline{font-size:clamp(15px,1.8vw,21px)}
+ .retreat-layout{grid-template-columns:minmax(0,1fr);gap:24px}
+ .retreat-stage-label{padding:24px 30px 0;font-size:18px}
+ .retreat-scene{min-height:clamp(340px,44vw,510px);height:auto}
+ .retreat-book{width:clamp(235px,32vw,340px);height:clamp(295px,41vw,425px)}
+ .retreat-book-title{font-size:clamp(44px,6vw,64px)}.retreat-book-sub{font-size:clamp(28px,3.5vw,39px)}.retreat-book-date{font-size:16px}
+ .retreat-stage-footer{padding:22px 26px}.retreat-stage-footer strong{font-size:clamp(19px,2.5vw,27px)}.retreat-stage-footer small{font-size:clamp(16px,2vw,20px)}
+ .retreat-open,.retreat-workspace{min-height:68px;font-size:clamp(19px,2.3vw,25px);padding:16px 25px}
+ .retreat-shelf{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px;padding:25px}.retreat-shelf-head{grid-column:1/-1}.retreat-shelf h2{font-size:clamp(40px,5vw,55px)}.retreat-shelf-head p{font-size:20px}.retreat-static-photo{grid-row:2/4}.retreat-photo span{font-size:18px}.retreat-tool-preview span{font-size:16px;padding:8px 12px}.retreat-memories{align-content:center}.retreat-memory strong{font-size:19px}.retreat-memory small{font-size:15px}.retreat-workspace{grid-column:1/-1}.retreat-fineprint{font-size:18px}
+}
+@media(max-width:760px){.deka-retreat{gap:14px}.retreat-intro{margin-top:0}.retreat-scene{min-height:280px}.retreat-stage-footer{flex-wrap:wrap}.retreat-open{flex:1}.retreat-shelf{padding:16px}.retreat-fineprint{margin-bottom:0}.retreat-workspace{width:100%}}
+@media(prefers-reduced-motion:reduce){.retreat-cover:before,.retreat-open:after,.retreat-workspace:after{animation:none!important}}
 `;
