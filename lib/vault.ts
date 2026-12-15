@@ -34,7 +34,7 @@ async function seal(key: CryptoKey, raw: string, label: string) {
   out.set(new Uint8Array(data), 12);
   return to64(out);
 }
-const invalid = 'This key doesn’t match. Paste the complete key from your DEKA file.';
+const invalid = 'This key doesn’t match. Check the spelling and try again.';
 async function api(proof: string, path: string, body?: unknown, revision?: string) {
   const res = await fetch('/api/diary' + path, {
     method: body ? 'PUT' : 'GET',
@@ -49,13 +49,23 @@ async function api(proof: string, path: string, body?: unknown, revision?: strin
   });
   if (res.status === 409) throw new Conflict();
   if (res.status === 401) throw new Error(invalid);
+  if (res.status === 429) throw Error('This key cannot be checked right now. Too many attempts; try again in 10 minutes.');
   if (!res.ok && res.status !== 304)
     throw Error('The shared book isn’t reachable right now. Please try again.');
   return res;
 }
 export async function unlock(input: string) {
-  const code = input.replace(/[-\s]/g, '').toLowerCase();
-  if (!/^[a-f0-9]{32}$/.test(code)) throw Error(invalid);
+  let code = input.replace(/[-\s]/g, '').toLowerCase();
+  if (!/^[a-f0-9]{32}$/.test(code)) {
+    const alias = input.trim().toLowerCase();
+    if (!alias || alias.length > 80) throw Error(invalid);
+    const proof = hex(await digest('alias:login:' + alias));
+    const { box } = await (await api(proof, '/alias')).json();
+    code = dec.decode(
+      await openBox(await keyFor(await digest('alias:wrap:' + alias)), box, 'deka:alias:v1'),
+    );
+    if (!/^[a-f0-9]{32}$/.test(code)) throw Error(invalid);
+  }
   const proof = hex(await digest('login:' + code));
   const { id, box, names } = await (await api(proof, '?unlock=1')).json();
   const key = await keyFor(await openBox(await keyFor(await digest('wrap:' + code)), box, 'deka:key'));
