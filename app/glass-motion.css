@@ -1,0 +1,69 @@
+
+/* DEKA optical glass & motion system. Static frost; animate only transforms and opacity. */
+:root {
+ --deka-ease-out:cubic-bezier(.23,1,.32,1);
+ --deka-ease-in-out:cubic-bezier(.77,0,.175,1);
+ --deka-sheet-ease:cubic-bezier(.32,.72,0,1);
+ --deka-press:120ms; --deka-ui:220ms; --deka-enter:380ms;
+ --deka-glass-edge:#ffe8d76e;
+ --deka-glass-fill:linear-gradient(155deg,rgba(255,248,239,.19),rgba(255,218,229,.045) 42%,rgba(198,145,191,.10) 80%,rgba(255,233,217,.14)),rgba(33,24,48,.24);
+ --deka-glass-depth:inset 0 1.5px 1px rgba(255,250,240,.56),inset 1px 0 1px rgba(255,239,225,.17),inset 0 -1px 1px rgba(22,10,39,.64),0 10px 32px rgba(10,6,25,.28);
+}
+body .entry-experience .entry-stage,body .deka-retreat .retreat-stage,body .deka-retreat .retreat-shelf {
+ background:var(--deka-glass-fill);
+ border-color:var(--deka-glass-edge);
+ box-shadow:var(--deka-glass-depth),0 22px 64px #0b071c52;
+ backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);
+}
+body .entry-experience .entry-stage:before,body .deka-retreat .retreat-stage:before,body .deka-retreat .retreat-shelf:before {
+ background:linear-gradient(115deg,#fff1db26,transparent 24%,transparent 77%,#ffc2c62a);
+ z-index:0;pointer-events:none;
+}
+body .entry-experience .entry-stage:after,body .deka-retreat .retreat-stage:after,body .deka-retreat .retreat-shelf:after {
+ content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
+ background:linear-gradient(135deg,#fff8ecb0,transparent 30%,transparent 70%,#f8b7c05e);
+ padding:1px;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;
+ -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;
+}
+body .entry-experience .shade{background:radial-gradient(ellipse at 67% 38%,#e5a6aa19,transparent 55%),linear-gradient(100deg,#110e26d9,#25182d38 60%,#1b142c50),linear-gradient(0deg,#18102e99,transparent 50%)}
+body .deka-retreat .retreat-backdrop{background:radial-gradient(ellipse at 20% 13%,#e3b5cc23,transparent 55%),linear-gradient(180deg,#17142c9c,#281a3247 46%,#1e142ab5),url('/twilight.webp') center/cover}
+body .entry-experience .entry-stage-bottom,body .deka-retreat .retreat-stage-footer{background:linear-gradient(150deg,#fff8e918,#1a102a40);border-top-color:#fff1d74d}
+body .entry-experience .frost,body .deka-retreat .retreat-glass,body .room .frost,body .room .topbar nav,body .room .pager>div,body .room .send{
+ background:var(--deka-glass-fill);border:1px solid var(--deka-glass-edge);box-shadow:var(--deka-glass-depth);backdrop-filter:blur(9px) saturate(145%);-webkit-backdrop-filter:blur(9px) saturate(145%);
+}
+body .entry-experience .entry-stage .frost,body .deka-retreat .retreat-stage .frost,body .deka-retreat .retreat-shelf .retreat-glass{backdrop-filter:none;-webkit-backdrop-filter:none;background:linear-gradient(155deg,#fff5e82b,#e8b5c812)}
+body .entry-experience .welcome-primary,body .deka-retreat .retreat-open,body .room .peach{
+ background:linear-gradient(172deg,#fff9e9 0%,#ffe0c7 25%,#f6b0a6 71%,#e694a5 100%)!important;box-shadow:inset 0 2px 1px #fffdf5,inset 0 -2px 2px #8c38565e,0 8px 24px #ef9b9b3d!important;
+}
+body .deka-retreat .retreat-workspace{background:linear-gradient(165deg,#ffebde35,#e3b3cd14 48%,#70385638),#4328424d;border-color:#ffdac481;box-shadow:var(--deka-glass-depth)}
+body .entry-experience .entry-primary,body .entry-experience .entry-secondary,body .entry-experience .frost,body .deka-retreat button,body .room .frost,body .room .peach,body .room .topbar nav button,body .room .pager button {
+ transition:transform var(--deka-ui) var(--deka-ease-out),opacity var(--deka-ui) ease!important;
+}
+body .entry-experience button:not(:disabled):active,body .deka-retreat button:not(:disabled):active,body .room button:not(:disabled):active {transition-duration:var(--deka-press)!important}
+body .entry-experience .entry-primary:not(:disabled):active,body .entry-experience .entry-secondary:not(:disabled):active,body .deka-retreat .retreat-open:not(:disabled):active,body .deka-retreat .retreat-workspace:not(:disabled):active,body .room .frost:not(:disabled):active,body .room .peach:not(:disabled):active{transform:scale(.965)}
+body .entry-experience .entry-book-reflection{background:linear-gradient(115deg,transparent 15%,#fff7e33b 32%,#ffefd076 39%,#ffffff18 47%,transparent 65%);inset:-25%;opacity:.8;transform:translate3d(-15%,0,0);transition:transform var(--deka-ui) var(--deka-ease-out),opacity var(--deka-ui) ease}
+body .entry-experience .entry-book-object{transition:transform var(--deka-ui) var(--deka-ease-out)}
+body .entry-experience .entry-ring{border:1px solid #ffe8be66;box-shadow:0 0 24px #f7c8c323,inset 0 0 26px #f9d2c21c}
+body .entry-experience .entry-scene .entry-moon{background:radial-gradient(circle,#fbe3bf3b,#e7a8b21c 40%,transparent 69%)}
+body .entry-experience .entry-stage .entry-photo-card{box-shadow:0 10px 24px #08031880,0 0 0 1px #fff3da80}
+body .entry-experience.entry-revealing .entry-book-object{animation-duration:420ms;animation-timing-function:var(--deka-sheet-ease)}
+body .entry-experience.entry-revealing .entry-book-cover{animation-duration:420ms;animation-timing-function:var(--deka-sheet-ease)}
+body .entry-experience .entry-copy,body .entry-experience .entry-stage{animation-duration:var(--deka-enter);animation-timing-function:var(--deka-ease-out)}
+body .deka-retreat .retreat-intro,body .deka-retreat .retreat-stage,body .deka-retreat .retreat-shelf{animation-duration:var(--deka-enter);animation-timing-function:var(--deka-ease-out)}
+body .deka-retreat.retreat-opening .retreat-book,body .deka-retreat.retreat-opening .retreat-cover{animation-duration:420ms;animation-timing-function:var(--deka-sheet-ease)}
+body .entry-experience .entry-orbit i,body .entry-experience .entry-sparkles i,body .deka-retreat .retreat-stars i{animation-play-state:paused}
+@media (hover:hover) and (pointer:fine) {
+ body .entry-experience .entry-orbit i,body .entry-experience .entry-sparkles i,body .deka-retreat .retreat-stars i{animation-play-state:running}
+ body .entry-experience .entry-primary:not(:disabled):hover,body .deka-retreat .retreat-open:not(:disabled):hover,body .deka-retreat .retreat-workspace:not(:disabled):hover{transform:translateY(-2px)}
+}
+body .entry-experience .entry-letter-button:focus-visible,body .deka-retreat button:focus-visible,body .room button:focus-visible{outline:2px solid #ffe3ad;outline-offset:3px}
+body .room .topbar nav button[aria-pressed=true]{background:linear-gradient(165deg,#fff9eb,#f7deca);color:#772f4d;box-shadow:inset 0 1px #fff,0 3px 10px #22132935}
+body .entry-experience .modal,body .room .modal {
+ background:linear-gradient(155deg,rgba(255,250,242,.97),rgba(255,236,222,.92));border:1px solid #fff8ee;box-shadow:inset 0 1px 1px #fff,0 26px 90px #10071a80;
+}
+body .entry-experience .modal[open],body .room .modal[open]{animation:deka-dialog-in 240ms var(--deka-ease-out) both}
+@keyframes deka-dialog-in{from{opacity:0;transform:translateY(9px) scale(.975)}to{opacity:1;transform:none}}
+@supports not (backdrop-filter:blur(1px)){body .entry-experience .entry-stage,body .deka-retreat .retreat-stage,body .deka-retreat .retreat-shelf,body .entry-experience .frost,body .deka-retreat .retreat-glass,body .room .frost,body .room .topbar nav,body .room .pager>div,body .room .send{background:#30243eea}}
+@media(prefers-reduced-transparency:reduce){body .entry-experience .entry-stage,body .deka-retreat .retreat-stage,body .deka-retreat .retreat-shelf,body .entry-experience .frost,body .deka-retreat .retreat-glass,body .room .frost,body .room .topbar nav,body .room .pager>div,body .room .send{background:#30243e;backdrop-filter:none;-webkit-backdrop-filter:none}body .entry-experience .modal,body .room .modal{background:#fff4e9}}
+@media(prefers-reduced-motion:reduce){body .entry-experience *,body .deka-retreat *,body .room *{animation:none!important;transition:none!important}}
+@media print{body .room .topbar nav,body .room .pager>div{background:none;box-shadow:none;backdrop-filter:none}}

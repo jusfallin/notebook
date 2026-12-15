@@ -4,6 +4,7 @@ import '@fontsource-variable/fraunces/wght-italic.css';
 import '@fontsource-variable/nunito-sans';
 import '@fontsource/caveat/latin-500.css';
 import './journal.css';
+import './glass-motion.css';
 export const metadata: Metadata = {
   title: 'DEKA · Our Little Universe',
   description: 'A diary for two, one page at a time.',

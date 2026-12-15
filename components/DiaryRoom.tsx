@@ -24,7 +24,7 @@ export default function DiaryRoom(p: Props) {
     openingRef.current = true;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { p.onRead(); return; }
     setOpening(true);
-    timer.current = window.setTimeout(p.onRead, 690);
+    timer.current = window.setTimeout(p.onRead, 420);
   };
   const memories = p.book.entries.map((entry, i) => ({ entry, i: i + 1 })).slice(-3).reverse();
   return (

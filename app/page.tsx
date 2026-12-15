@@ -66,20 +66,21 @@ export default function Page() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { choose(); return; }
     entryGate.current = true;
     setEntryOpening(true);
-    openingTimer.current = window.setTimeout(() => choose(), 720);
+    openingTimer.current = window.setTimeout(() => choose(), 420);
   }
   function tilt(event: PointerEvent<HTMLButtonElement>) {
     if (entryGate.current || event.pointerType === 'touch' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const el = event.currentTarget, rect = el.getBoundingClientRect();
     const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
     const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
-    el.style.setProperty('--entry-rx', (5 - y * 10) + 'deg');
-    el.style.setProperty('--entry-ry', (x * 12 - 6) + 'deg');
-    el.style.setProperty('--entry-light-x', (x * 100) + '%');
-    el.style.setProperty('--entry-light-y', (y * 100) + '%');
+    const object = el.querySelector<HTMLElement>('.entry-book-object');
+    const reflection = el.querySelector<HTMLElement>('.entry-book-reflection');
+    if (object) object.style.transform = 'rotate(-7deg) rotateX(' + (5-y*10) + 'deg) rotateY(' + (x*12-6) + 'deg)';
+    if (reflection) reflection.style.transform = 'translate3d(' + ((x-.5)*35) + '%, ' + ((y-.5)*18) + '%, 0)';
   }
   function resetTilt(event: PointerEvent<HTMLButtonElement>) {
-    for (const key of ['--entry-rx','--entry-ry','--entry-light-x','--entry-light-y']) event.currentTarget.style.removeProperty(key);
+    event.currentTarget.querySelector<HTMLElement>('.entry-book-object')?.style.removeProperty('transform');
+    event.currentTarget.querySelector<HTMLElement>('.entry-book-reflection')?.style.removeProperty('transform');
   }
   async function enter(code?: string) {
     if (busy) return;
@@ -181,7 +182,7 @@ export default function Page() {
             <div className="entry-ring" aria-hidden="true"/>
             <div className="entry-photo-card" aria-hidden="true"><img src="/twilight.webp" alt="" width={360} height={220}/><span className="hand">You & me ♡</span></div>
             <div className="entry-shadow" aria-hidden="true"/>
-            <button className="entry-book-hit" onClick={revealEntry} onPointerMove={tilt} onPointerLeave={resetTilt} disabled={entryOpening} aria-label="Open the diary to sign in">
+            <button className="entry-book-hit" onClick={revealEntry} onPointerMove={tilt} onPointerLeave={resetTilt} onPointerCancel={resetTilt} disabled={entryOpening} aria-label="Open the diary to sign in">
               <span className="entry-book-object">
                 <span className="entry-book-edge"/>
                 <span className="entry-book-paper"><Heart size={29}/><span className="hand">It all starts with us.</span><span>25 JUNE 2026</span></span>

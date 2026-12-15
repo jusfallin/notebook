@@ -1,0 +1,3 @@
+# DEKA project skills
+
+Project-local, MIT-licensed upstream guidance from skills.sh. Sources: https://github.com/emilkowalski/skills (apple-design, animate, choreograph, animation-performance); https://github.com/iart-ai/web-animation-skills (glassmorphism). Upstream SKILL.md and license copied; optional upstream references included where available. This is a repository-local installation, not a global ChatGPT plugin. Do not execute upstream commands without reviewing their scope. DEKA uses existing Next.js, React, CSS and browser APIs; avoid changing diary encryption, storage, access or routing for decorative work.
