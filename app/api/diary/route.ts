@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { get, put, del, BlobPreconditionFailedError, BlobError } from '@vercel/blob';
+import { get, put, del, head, BlobPreconditionFailedError, BlobError } from '@vercel/blob';
 import { NextRequest } from 'next/server';
 
 export const dynamic = 'force-dynamic';
@@ -26,11 +26,14 @@ function authenticate(request: NextRequest) {
   return users.find((user) => timingSafeEqual(hash, Buffer.from(user.hash, 'hex')));
 }
 
+// Private GET can return a weak HTTP validator. The Blob write API
+// requires the authoritative ETag from its metadata, including quotes.
+const revision = (tag: string) => tag.replace(/^W\//, '');
 async function read(name: string, tag?: string) {
   const result = await get(name, { access: 'private', useCache: false, ifNoneMatch: tag });
   if (!result) return null;
   if (result.statusCode === 304) return 'same';
-  return { rev: result.blob.etag, body: await new Response(result.stream).text() };
+  return { rev: revision(result.blob.etag), body: await new Response(result.stream).text() };
 }
 async function diary(req: NextRequest) {
   if (req.headers.get('sec-fetch-site') === 'cross-site') return error(403);
@@ -74,7 +77,9 @@ async function diary(req: NextRequest) {
   if (!Array.isArray(data.parts) || !data.parts.every(validPart) || typeof data.rev !== 'string')
     return error(400);
   const before = await read(main);
-  if (before === 'same' || (before?.rev || '') !== data.rev) return error(409);
+  if (before === 'same' || (before?.rev || '') !== revision(data.rev)) return error(409);
+  const current = before ? await head(main) : null;
+  if (current && (!current.etag || revision(current.etag) !== before?.rev)) return error(409);
   const parts: string[] = data.parts;
   const previous: string[] = before ? JSON.parse(before.body).parts : [];
   const obsolete = previous.filter((k) => !parts.includes(k));
@@ -82,7 +87,7 @@ async function diary(req: NextRequest) {
   try {
     saved = await put(main, JSON.stringify({ cipher: data.cipher, parts }), {
       ...options,
-      ...(before ? { ifMatch: before.rev } : { allowOverwrite: false }),
+      ...(current ? { ifMatch: current.etag } : { allowOverwrite: false }),
     });
   } catch (e) {
     if (
@@ -95,7 +100,7 @@ async function diary(req: NextRequest) {
   // IDs are unique per upload. Remove unreferenced media only after an atomic commit.
   if (obsolete.length)
     await del(obsolete.map((id) => path + id)).catch(() => console.warn('Media cleanup deferred'));
-  return json({ rev: saved.etag });
+  return json({ rev: revision(saved.etag) });
 }
 async function handle(req: NextRequest) {
   try {
