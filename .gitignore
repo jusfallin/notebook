@@ -5,3 +5,8 @@ out/
 .vercel/
 *.tsbuildinfo
 *.log
+
+# Local key generation and private exports
+keys.json
+DEKA-*.txt
+deka-*.json

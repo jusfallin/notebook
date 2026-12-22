@@ -1,187 +1,263 @@
-"""Run against a local production build using Playwright and Python 3."""
-import io, json, os, re, tempfile, wave
+"""Run via node tests/browser.mjs. Only disposable profiles and local fake users."""
+import io, json, os, secrets, sys, tempfile, wave
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
-URL = os.getenv("URL", "http://127.0.0.1:3050")
-if not URL.startswith(("http://127.0.0.1:", "http://localhost:")):
-    raise ValueError("Run these local diary checks against a local test server")
-
-
-def button(page, name):
-    return page.get_by_role("button", name=name, exact=True)
-
-
-def click(page, name):
-    button(page, name).click()
-
-
-def open_diary(page):
-    click(page, "Open our diary")
-    page.get_by_role("button", name=re.compile("(device only|device diary)")).click()
-    page.locator(".spread").wait_for()
-
-
-def saved(page):
-    button(page, "Saved here").first.wait_for()
-
-
-def exercise(browser, w, h):
-    page = browser.new_page(viewport={"width": w, "height": h}, has_touch=True,
-                            reduced_motion="reduce")
-    page.set_default_timeout(6500)
-    errors = []
-    page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto(URL, wait_until="networkidle")
-    open_diary(page)
-    expect(page.locator(".headline")).to_contain_text("To my love")
-    page.keyboard.press("ArrowRight")
-    expect(page.locator(".headline")).to_contain_text("When we met")
-    page.keyboard.press('Space')
-    expect(page.locator(".headline")).to_contain_text("Birthday wishes")
-    click(page, "Previous page")
-    page.keyboard.press("e")
-    expect(page.get_by_label("Memory date")).to_have_value("2026-06-25")
-    click(page, "New page")
-    expect(page.get_by_label("Memory date")).to_have_value("2026-09-10")
-    page.get_by_label("Memory date").fill("2026-12-15")
-    click(page, "Change mood")
-    click(page, "Change weather")
-    page.locator(".tiptap").click()
-    page.keyboard.type("An ordinary evening")
-    page.locator(".tiptap").press("End")
-    page.keyboard.press("Shift+Home")
-    click(page, "Bold")
-    expect(page.locator('.tiptap strong')).to_have_text('An ordinary evening')
-    click(page, "Preview")
-    expect(page.locator(".reading strong")).to_have_text("An ordinary evening")
-    click(page, "Edit")
-    page.locator('input[accept="image/*"]').set_input_files(
-        str(Path(__file__).resolve().parents[1] / "public/twilight.webp"))
-    button(page, "Remove photo").wait_for()
-    page.get_by_role("button", name=re.compile("^View whole photo")).click()
-    click(page, "Zoom in")
-    click(page, "Fit photo")
-    click(page, "Close")
-    buf = io.BytesIO()
-    with wave.open(buf, "wb") as output:
-        output.setparams((1, 2, 8000, 0, "NONE", "NONE"))
-        output.writeframes(bytes(4000))
-    page.locator('input[accept="audio/*"]').set_input_files(
-        {"name": "quiet.wav", "mimeType": "audio/wav", "buffer": buf.getvalue()})
-    button(page, "Remove audio").wait_for()
-    page.locator("audio").evaluate("(el) => el.play()")
-    saved(page)
-    click(page, "Duplicate")
-    expect(page.get_by_label("Memory date")).to_have_value("2026-12-16")
-    click(page, "Remove photo")
-    click(page, "Remove")
-    click(page, "Remove audio")
-    click(page, "Remove")
-    click(page, "Delete page")
-    click(page, "Keep page")
-    click(page, "Delete page")
-    click(page, "Remove page")
-    saved(page)
-    page.reload(wait_until="networkidle")
-    open_diary(page)
-    click(page, "Pages")
-    page.get_by_label("Search pages").fill("ordinary")
-    expect(page.locator(".list button")).to_have_count(1)
-    page.locator(".list button").first.click()
-    expect(page.locator(".reading strong")).to_have_text("An ordinary evening")
-    expect(page.locator("audio")).to_have_count(1)
-    click(page, "Gallery")
-    expect(page.locator(".gallery button")).to_have_count(1)
-    page.locator(".gallery button").click()
-    click(page, "Read page")
-    click(page, "Settings")
-    with page.expect_download() as event:
-        click(page, "Export backup")
-    with tempfile.TemporaryDirectory() as path:
-        data = Path(path) / "test.json"
-        event.value.save_as(data)
-        book = json.loads(data.read_text())
-        assert len(book["entries"]) == 3
-        assert book["entries"][0]["date"] == "25.06.2026"
-        assert book["entries"][-1]["date"] == "15.12.2026"
-        assert book["entries"][-1]["audio"].startswith("data:audio/")
-        assert book["entries"][-1]["image"].startswith("data:image/")
-        f = page.locator('input[accept*="application/json"]')
-        f.set_input_files({"name": "bad.json", "mimeType": "application/json", "buffer": b'{"entries":[]}'})
-        expect(page.get_by_role('dialog').get_by_role('alert')).to_contain_text('Invalid backup')
-        f.set_input_files(str(data))
-        click(page, "Restore")
-        saved(page)
-    click(page, "Our diary")
-    expect(page.locator(".headline")).to_contain_text("To my love")
-    page.locator(".spread").evaluate("""el=>{
-        const touch=(type,x) => {
-          const e=new Event(type,{bubbles:true});
-          Object.assign(e,{touches:[{clientX:x,clientY:20}],changedTouches:[{clientX:x,clientY:20}]});
-          el.dispatchEvent(e)
-        };
-        touch('touchstart',275);touch('touchend',35);
-    }""")
-    expect(page.locator(".headline")).to_contain_text("When we met")
-    assert not errors, errors
-    assert page.evaluate("document.body.scrollWidth<=innerWidth")
-    page.close()
-    print("PASS", browser.browser_type.name, w, "page turns, edits, dates, media, restore and persistence")
-
-
-def migration(browser):
-    p = browser.new_page()
-    p.set_default_timeout(7500)
-    p.goto(URL, wait_until="networkidle")
-    old = {"entries": [{"id": "first", "text": "Keep this", "date": "25.06.2007",
-                        "audio": "", "image": "", "weather": "sun", "mood": "love"}],
-           "dedication": "Never replace my words", "dedicationPhoto": "", "coverOpened": False}
-    p.evaluate("v=>localStorage.setItem('deka-notebook-v2',JSON.stringify(v))", old)
-    p.reload(wait_until="networkidle")
-    open_diary(p)
-    expect(p.locator(".reading")).to_contain_text(old["dedication"])
-    click(p, "Next page")
-    p.locator(".sheet").wait_for(state="detached")
-    expect(p.locator(".reading")).to_have_text("Keep this")
-    click(p, "Writing desk")
-    expect(p.get_by_label("Memory date")).to_have_value("2007-06-25")
-    click(p, "Set first date to 25 June 2026")
-    click(p, "Change date")
-    saved(p)
-    expect(p.get_by_label("Memory date")).to_have_value("2026-06-25")
-    assert p.evaluate("JSON.parse(localStorage.getItem('deka-notebook-v2'))") == old
-    click(p, "Delete page")
-    click(p, "Remove page")
-    saved(p)
-    p.reload(wait_until="networkidle")
-    open_diary(p)
-    expect(button(p, "Next page")).to_be_disabled()
-    click(p, "New page")
-    expect(p.get_by_label("Memory date")).to_have_value("2026-06-25")
+URL = os.environ['URL']
+assert URL == "http://127.0.0.1:3050"
+A,B=json.loads(os.environ['TEST_READERS'])
+key=secrets.token_urlsafe(17)
+asset=Path(__file__).resolve().parents[1]/'public/twilight.webp'
+screens=os.getenv('SCREENSHOTS')
+errors=[]
+def shot(p,name):
+    if screens:
+        p.evaluate('document.fonts.ready')
+        p.screenshot(path=str(Path(screens)/(name+'.png')))
+def btn(p,name):
+    return p.get_by_role('button',name=name,exact=True).first
+def click(p,name):
+    btn(p,name).click()
+def ready(p):
+    expect(btn(p,'Reader mode')).to_be_visible(timeout=16000)
+def new(browser,w=393,h=852,motion=False):
+    p=browser.new_page(viewport={'width':w,'height':h},has_touch=True,reduced_motion='no-preference' if motion else 'reduce')
+    p.set_default_timeout(8000)
+    p.on('pageerror',lambda e:errors.append(str(e)[:160]))
+    p.goto(URL,wait_until='networkidle')
+    return p
+def login(p,alias):
+    click(p,'Sign in')
+    p.locator('#diary-key').fill(alias)
+    click(p,'Unlock shared diary')
+    ready(p)
+def device(p,create=False):
+    click(p,'Sign in')
+    click(p,'Open device diary')
+    p.locator('#diary-key').fill(key)
+    if create:p.get_by_label('Confirm passphrase').fill(key)
+    click(p,'Protect device diary' if create else 'Unlock device diary')
+    ready(p)
+def saved(p,cloud=False):
+    expect(p.locator('button.status')).to_have_text('Synced' if cloud else 'Saved here',timeout=18000)
+def db(p):
+    return p.evaluate("""async()=>{const req=indexedDB.open('deka-v3');return await new Promise((resolve,reject)=>{
+       req.onsuccess=()=>{const r=req.result.transaction('books').objectStore('books').getAll();r.onsuccess=()=>resolve(JSON.stringify(r.result));r.onerror=reject};
+       req.onerror=reject;
+    })}""")
+def auth(browser):
+    p=new(browser,1366,860,True)
+    p.wait_for_timeout(600)
+    shot(p,'Cover')
+    click(p,'Open the diary to sign in')
+    expect(p.locator('dialog')).to_be_visible()
+    assert p.locator('#diary-key').get_attribute('type')=='password'
+    click(p,'Show diary key')
+    assert p.locator('#diary-key').get_attribute('type')=='text'
+    click(p,'Hide diary key')
+    p.locator('#diary-key').fill('invalid-'+secrets.token_hex(8))
+    click(p,'Unlock shared diary')
+    expect(p.locator('dialog').get_by_role('alert')).to_contain_text('doesn’t match')
+    p.get_by_role('checkbox').check()
+    p.locator('#diary-key').fill(' '+A.upper()+' ')
+    click(p,'Unlock shared diary')
+    ready(p)
+    p.wait_for_timeout(850)
+    shot(p,'DiaryRoom')
+    assert any(c['httpOnly'] and c['sameSite']=='Strict' for c in p.context.cookies() if 'deka-' in c['name'])
+    click(p,'Reader mode')
+    p.locator('.spread').wait_for()
+    p.wait_for_timeout(700)
+    click(p,'Fullscreen')
+    expect(btn(p,'Fullscreen')).to_have_attribute('aria-pressed','true')
+    click(p,'Fullscreen')
+    box=p.locator('.spread').bounding_box()
+    p.mouse.move(box['x']+box['width']*.86,box['y']+220)
+    p.mouse.down()
+    p.mouse.move(box['x']+box['width']*.6,box['y']+215,steps=7)
+    p.mouse.up()
+    expect(p.locator('.page-count')).to_have_text('2 / 3')
+    click(p,'Bookmark page')
+    expect(btn(p,'Bookmark page')).to_have_attribute('aria-pressed','true')
+    click(p,'Back to diary room')
+    ready(p)
+    saved(p,True)
+    click(p,'Lock diary')
+    expect(btn(p,'Sign in')).to_be_visible()
+    p.wait_for_timeout(300)
+    assert not [c for c in p.context.cookies() if c['name'].startswith('deka-')]
+    assert p.locator('.skip-intro').count()
+    login(p,A)
+    click(p,'Reader mode')
+    expect(p.locator('.page-count')).to_have_text('2 / 3')
     p.close()
-    print("PASS migration, date correction, deletion, new first page")
+    print('PASS welcome, eye toggle, wrong key, mixed case, HttpOnly, sign-out, skip, fullscreen, animated drag, bookmark and position')
 
+def local(browser):
+    p=new(browser)
+    fixture={'dedication':'A test letter','dedicationPhoto':'','entries':[{'id':'first','date':'25.06.2026','mood':'♡','weather':'☀️','text':'Sample page','image':'','audio':''}]}
+    p.evaluate("row=>localStorage.setItem('deka-notebook-v2',JSON.stringify(row))",fixture)
+    p.reload(wait_until='networkidle')
+    device(p,True)
+    assert not p.evaluate("localStorage.getItem('deka-notebook-v2')")
+    assert 'Sample page' not in db(p)
+    click(p,'Creative workspace')
+    expect(p.get_by_text('Sample page',exact=True)).to_be_visible()
+    click(p,'New page')
+    p.get_by_label('Memory date').fill('2026-12-12')
+    click(p,'Change mood');click(p,'Change weather');click(p,'Favourite')
+    p.get_by_label('Page title').fill('An evening by the lake')
+    rich=p.locator('.tiptap')
+    rich.fill('We took the long way home.')
+    rich.press('Control+a');click(p,'Bold')
+    expect(rich.locator('strong')).to_contain_text('long way')
+    click(p,'Preview')
+    expect(p.locator('.reading strong')).to_contain_text('long way')
+    click(p,'Edit')
+    p.locator('input[accept="image/*"]').set_input_files([asset,asset])
+    p.get_by_label('Caption 1').fill('Our quiet spot')
+    p.get_by_label('Caption 2').fill('Just before sunset')
+    with io.BytesIO() as buf:
+        with wave.open(buf,'wb') as out:
+            out.setparams((1,2,8000,0,'NONE','NONE'));out.writeframes(bytes(4000))
+        p.locator('input[accept="audio/*"]').set_input_files({'name':'quiet.wav','mimeType':'audio/wav','buffer':buf.getvalue()})
+    p.locator('audio').evaluate('(a)=>a.play()')
+    saved(p)
+    print('PASS legacy migration, encryption, creation, rich text, captions, two photos, audio and autosave')
+    click(p,'Our diary')
+    click(p,'Drafts · 1')
+    expect(p.locator('.memory-row')).to_have_count(1)
+    click(p,'Back to diary room');click(p,'Reader mode')
+    expect(p.locator('.page-count')).to_have_text('1 / 2')
+    p.keyboard.press('ArrowRight')
+    expect(p.locator('.text-page h1')).to_contain_text('When we met')
+    click(p,'Back to diary room')
+    p.reload(wait_until='networkidle')
+    device(p)
+    click(p,'Creative workspace')
+    p.get_by_label('Search pages').fill('quiet spot')
+    expect(p.locator('.memory-row')).to_have_count(1)
+    p.locator('.memory-link').click()
+    expect(rich.locator('strong')).to_contain_text('long way')
+    rich.press('End');rich.press_sequentially(' Extra words.')
+    click(p,'Text history')
+    click(p,'Restore this text')
+    expect(rich).not_to_contain_text('Extra words')
+    click(p,'Finish page')
+    click(p,'Favourites')
+    expect(p.locator('.memory-row')).to_have_count(1)
+    click(p,'Timeline')
+    expect(p.locator('.timeline h3')).to_have_count(2)
+    p.get_by_label('Jump to date').fill('2026-12-12')
+    expect(p.locator('.memory-row')).to_have_count(1)
+    click(p,'Gallery')
+    expect(p.locator('.gallery button')).to_have_count(2)
+    p.locator('.gallery button').first.click()
+    click(p,'Zoom in');click(p,'Fit photo');click(p,'Next photo')
+    expect(p.locator('.photo-caption')).to_have_text('Just before sunset')
+    click(p,'Read page')
+    expect(p.locator('.reading strong')).to_contain_text('long way')
+    assert 'long way' not in db(p)
+    expect(p.locator('div.toast')).to_have_count(0)
+    shot(p,'MobileMemory')
+    cdp=p.context.new_cdp_session(p)
+    for action,x in [('touchStart',54),('touchMove',110),('touchMove',252),('touchEnd',0)]:
+        cdp.send('Input.dispatchTouchEvent',{'type':action,'touchPoints':[{'x':x,'y':230}] if x else []})
+    expect(p.locator('.page-count')).to_have_text('2 / 3')
+    click(p,'Date navigation');p.get_by_label('Search pages').fill('lake')
+    p.locator('.memory-link').first.click()
+    expect(p.locator('.page-count')).to_have_text('3 / 3')
+    print('PASS draft isolation, reload, history restore, finish, favourite, timeline, date, gallery, zoom, search and touch swipe')
+    click(p,'Edit diary in workspace');click(p,'Duplicate');click(p,'Remove photo 1')
+    click(p,'Remove');click(p,'Remove audio');click(p,'Remove')
+    click(p,'Delete page');click(p,'Keep page');click(p,'Delete page');click(p,'Remove page')
+    click(p,'New page');p.locator('.tiptap').fill('Surprise text')
+    p.get_by_label('Surprise letter').check();p.get_by_label('Open on').fill('2098-11-21')
+    click(p,'Seal letter')
+    expect(p.locator('.memory-list')).not_to_contain_text('Surprise text')
+    p.get_by_text('Sealed letter',exact=True).click()
+    expect(p.locator('.sealed')).to_contain_text('21 November 2098')
+    click(p,'Back to diary room');p.get_by_role('button',name='Love note').click();p.locator('textarea').fill('See you at sunset');click(p,'Save note')
+    click(p,'Settings');click(p,'lagoon');p.get_by_label('Anniversary').fill('2026-07-14')
+    click(p,'Encrypted backup')
+    phrase=secrets.token_urlsafe(20)
+    p.get_by_label('Backup passphrase').fill(phrase);p.get_by_label('Repeat passphrase').fill(phrase)
+    with p.expect_download() as event:click(p,'Export backup')
+    with tempfile.TemporaryDirectory() as path:
+        data=Path(path)/'backup.json'
+        event.value.save_as(data)
+        assert 'Surprise text' not in data.read_text() and 'cipher' in json.loads(data.read_text())
+        click(p,'Import backup')
+        f=p.locator('input[accept*="application/json"]')
+        f.set_input_files({'name':'bad.json','mimeType':'application/json','buffer':b'{"entries":[]}'})
+        click(p,'Review pages');expect(p.locator('dialog').get_by_role('alert')).to_contain_text('Invalid backup')
+        f.set_input_files(data);p.get_by_label('Backup passphrase').fill(phrase);click(p,'Review pages')
+        p.locator('details summary').click();click(p,'Confirm replacement')
+    saved(p)
+    assert p.locator('.theme-lagoon').count()==1
+    print('PASS duplicate, media removal, delete/cancel, sealed letter, note, custom anniversary, theme, encrypted export, invalid import and restore')
+    p.evaluate('navigator.serviceWorker.ready.then(()=>true)')
+    cache=p.evaluate("async()=> (await Promise.all((await caches.keys()).map(async n=>(await (await caches.open(n)).keys()).map(x=>x.url)))).flat()")
+    assert cache and not any('/api/' in u for u in cache)
+    p.context.set_offline(True)
+    p.reload(wait_until='domcontentloaded')
+    device(p)
+    click(p,'Creative workspace')
+    expect(p.get_by_text('An evening by the lake',exact=True)).to_be_visible()
+    p.context.set_offline(False)
+    p.close()
+    print('PASS offline shell reload and device unlock, no API responses in Cache Storage')
 
-if __name__ == "__main__":
-    import concurrent.futures
-    def task(name):
-        with sync_playwright() as pw:
-            options = {}
-            if name == "chromium" and os.getenv("CHROMIUM"):
-                options["executable_path"] = os.environ["CHROMIUM"]
-            browser = getattr(pw, name).launch(**options)
-            try:
-                if name == "chromium":
-                    migration(browser)
-                exercise(browser, *(dict(chromium=(1366, 768), webkit=(390, 844), firefox=(375, 800))[name]))
-            finally:
-                browser.close()
-    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
-        runs = [pool.submit(task, engine) for engine in ("chromium", "firefox", "webkit")]
-        for name, run in zip(('chromium','firefox','webkit'), runs):
-            try:
-                run.result()
-            except Exception as err:
-                print('FAIL', name, str(err)[:900])
-        assert all(not run.exception() for run in runs)
+def sync(browser):
+    a,b=new(browser,1366,860),new(browser)
+    login(a,A);login(b,B)
+    click(a,'Creative workspace');click(a,'New page')
+    a.get_by_label('Page title').fill('A little sunset')
+    a.locator('.tiptap').fill('We watched the lights turn on across the lake.\n\nI wanted ten more minutes, just like this.')
+    a.locator('input[accept="image/*"]').set_input_files(asset)
+    a.get_by_label('Caption 1').fill('Just the two of us')
+    saved(a,True)
+    shot(a,'WritingDesk')
+    click(a,'Finish page');saved(a,True)
+    click(b,'Synced');click(b,'Check for changes')
+    expect(b.locator('dialog')).to_have_count(0)
+    click(b,'Creative workspace')
+    expect(b.get_by_text('A little sunset',exact=True)).to_be_visible()
+    b.get_by_text('A little sunset',exact=True).click()
+    expect(b.locator('.polaroid img')).to_have_count(1)
+    click(b,'Edit diary in workspace')
+    a.get_by_text('A little sunset',exact=True).click()
+    a.wait_for_timeout(350)
+    shot(a,'ReaderSpread')
+    click(a,'Edit diary in workspace')
+    b.context.set_offline(True)
+    b.locator('.tiptap').fill('Offline text one')
+    expect(b.locator('button.status')).to_have_text('Offline')
+    assert 'Offline text one' not in db(b)
+    a.locator('.tiptap').fill('Online text two');saved(a,True)
+    b.context.set_offline(False)
+    expect(b.get_by_role('dialog')).to_contain_text('Two versions')
+    click(b,'Merge both copies');saved(b,True)
+    expect(b.locator('.memory-list')).to_contain_text('Online text two')
+    expect(b.locator('.memory-list')).to_contain_text('Offline text one')
+    print('PASS independent browser profiles, encrypted attachment transfer, offline edit, stale conflict and merge')
+    b.locator('.memory-link').filter(has_text='Offline text one').first.click()
+    click(b,'Edit diary in workspace')
+    b.context.set_offline(True)
+    b.locator('.tiptap').fill('Recover after locking')
+    expect(b.locator('button.status')).to_have_text('Offline')
+    click(b,'Lock diary')
+    expect(btn(b,'Sign in')).to_be_visible()
+    b.context.set_offline(False);login(b,B)
+    click(b,'Creative workspace');saved(b,True)
+    expect(b.locator('.memory-list')).to_contain_text('Recover after locking')
+    a.close();b.close()
+    print('PASS encrypted pending draft recovered on next shared sign-in and resaved')
+
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path=os.getenv('CHROME'),args=['--no-sandbox'])
+    for test in [auth,local,sync]:
+        if len(sys.argv)<2 or test.__name__ in sys.argv[1:]:test(browser)
+    browser.close()
+    assert not errors,errors
+    print('PASS no browser page exceptions')

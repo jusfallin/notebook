@@ -1,15 +1,16 @@
-const ORIGINAL_DEDICATION =
-  'I didn’t know what I was looking for —\nuntil I found you.\n\nSomewhere between our conversations, our favorite songs,\nyour little ways of caring, and all the moments that are just ours,\nyou became someone incredibly special to me.\n\nI love your voice, your eyes, your positivity, your heart,\nand even the tiny things you probably don’t realize I notice.\nYou make me feel understood, cared for,\nand ridiculously lucky to call you my girl. ♡';
-export const flowLetter = (value: string) =>
-  value === ORIGINAL_DEDICATION
-    ? value
-        .split('\n\n')
-        .map((block) => block.replaceAll('\n', ' '))
-        .join('\n\n')
-    : value;
-const DEFAULT_DEDICATION = flowLetter(ORIGINAL_DEDICATION);
 import type { JSONContent } from '@tiptap/react';
+export type Photo = { src: string; caption: string };
+export type Revision = { at: number; text: string; rich?: JSONContent; title?: string };
+export type Theme = 'rose' | 'lagoon' | 'violet';
 export interface Entry {
+  title?: string;
+  draft?: boolean;
+  favourite?: boolean;
+  bookmark?: boolean;
+  unlock?: string;
+  caption?: string;
+  photos?: Photo[];
+  history?: Revision[];
   id: string;
   date: string;
   mood: string;
@@ -20,6 +21,11 @@ export interface Entry {
   rich?: JSONContent;
 }
 export interface Book {
+  theme?: Theme;
+  anniversary?: string;
+  dedicationCaption?: string;
+  dedicationBookmark?: boolean;
+  dedicationHistory?: Revision[];
   entries: Entry[];
   dedication: string;
   dedicationPhoto: string;
@@ -41,18 +47,11 @@ export const blank = (id: string, date: string): Entry => ({
 });
 export function fresh(): Book {
   return {
-    dedication: DEFAULT_DEDICATION,
+    dedication: 'For the two of us, and all the little things we want to remember.',
     dedicationPhoto: '',
     entries: [
-      {
-        ...blank('first', FIRST),
-        text: 'The day we met.\n\nI wish I could go back for a minute and tell myself to pay attention. I’d want to remember every little thing about you.',
-      },
-      {
-        ...blank('birthday', BIRTHDAY),
-        mood: '🎂',
-        text: 'Happy birthday, my girl. From this page onward, we write our story together. ♡',
-      },
+      { ...blank('first', FIRST), text: 'This is where our story begins.' },
+      { ...blank('birthday', BIRTHDAY), mood: '🎂', text: 'A wish for your birthday. ♡' },
     ],
   };
 }
@@ -129,6 +128,26 @@ function media(x: unknown, type: string) {
     return bad();
   return s;
 }
+function historyOf(list: Revision[]) {
+  if (!Array.isArray(list)) return bad();
+  return list.map((r) => {
+    if (!Number.isSafeInteger(r.at) || r.at < 0 || r.at > 8640000000000000) return bad();
+    return {
+      at: r.at,
+      text: field(r.text),
+      ...(r.title !== undefined ? { title: field(r.title) } : {}),
+      ...(r.rich ? { rich: normalize(r.rich) } : {}),
+    };
+  });
+}
+function iso(s: string) {
+  if (!validDate(field(s).split('-').reverse().join('.'))) return bad();
+  return s;
+}
+function bool(v: boolean) {
+  if (typeof v !== 'boolean') return bad();
+  return v;
+}
 export function validate(value: unknown): Book {
   const v = value as Book;
   if (!v || !Array.isArray(v.entries)) return bad();
@@ -137,6 +156,16 @@ export function validate(value: unknown): Book {
     if (!e || !field(e.id) || ids.has(e.id) || !validDate(field(e.date))) return bad();
     ids.add(e.id);
     return {
+      ...(e.title !== undefined ? { title: field(e.title) } : {}),
+      ...(e.draft !== undefined ? { draft: bool(e.draft) } : {}),
+      ...(e.favourite !== undefined ? { favourite: bool(e.favourite) } : {}),
+      ...(e.bookmark !== undefined ? { bookmark: bool(e.bookmark) } : {}),
+      ...(e.unlock ? { unlock: iso(e.unlock) } : {}),
+      ...(e.caption !== undefined ? { caption: field(e.caption) } : {}),
+      ...(e.photos
+        ? { photos: e.photos.map((p) => ({ src: media(p.src, 'image'), caption: field(p.caption) })) }
+        : {}),
+      ...(e.history ? { history: historyOf(e.history) } : {}),
       id: e.id,
       date: e.date,
       mood: field(e.mood),
@@ -148,6 +177,11 @@ export function validate(value: unknown): Book {
     };
   });
   return {
+    ...(v.theme && ['rose', 'lagoon', 'violet'].includes(v.theme) ? { theme: v.theme } : {}),
+    ...(v.anniversary ? { anniversary: iso(v.anniversary) } : {}),
+    ...(v.dedicationCaption !== undefined ? { dedicationCaption: field(v.dedicationCaption) } : {}),
+    ...(v.dedicationBookmark !== undefined ? { dedicationBookmark: bool(v.dedicationBookmark) } : {}),
+    ...(v.dedicationHistory ? { dedicationHistory: historyOf(v.dedicationHistory) } : {}),
     dedication: field(v.dedication),
     dedicationPhoto: media(v.dedicationPhoto ?? '', 'image'),
     entries,
@@ -163,19 +197,32 @@ export function mergePages(current: Book, other: Book) {
   if (
     other.dedication !== current.dedication ||
     other.dedicationPhoto !== current.dedicationPhoto ||
+    other.dedicationCaption !== current.dedicationCaption ||
     JSON.stringify(other.letter) !== JSON.stringify(current.letter)
   ) {
     if (current.dedication === original.dedication && !current.letter && !current.dedicationPhoto) {
       result.dedication = other.dedication;
       result.dedicationPhoto = other.dedicationPhoto;
       result.letter = other.letter;
+      result.dedicationCaption = other.dedicationCaption;
+      result.dedicationHistory = other.dedicationHistory;
     } else if (other.dedication !== original.dedication || other.letter || other.dedicationPhoto) {
-      if (!result.entries.some((e) => e.image === other.dedicationPhoto && e.text === other.dedication))
+      if (
+        !result.entries.some(
+          (e) =>
+            e.image === other.dedicationPhoto &&
+            e.text === other.dedication &&
+            e.caption === other.dedicationCaption &&
+            JSON.stringify(e.rich) === JSON.stringify(other.letter),
+        )
+      )
         result.entries.push({
           ...blank(crypto.randomUUID(), FIRST),
           text: other.dedication,
           rich: other.letter,
           image: other.dedicationPhoto,
+          caption: other.dedicationCaption,
+          history: other.dedicationHistory,
         });
     }
   }
@@ -184,9 +231,17 @@ export function mergePages(current: Book, other: Book) {
     if (result.entries.some((e) => JSON.stringify({ ...e, id: '' }) === signature)) continue;
     const match = result.entries.findIndex((e) => e.id === row.id);
     if (match < 0) result.entries.push(row);
-    else if (original.entries.some((e) => JSON.stringify(e) === JSON.stringify(result.entries[match])))
-      result.entries[match] = row;
     else result.entries.push({ ...row, id: crypto.randomUUID() });
+  }
+  if (other.love && other.love.id !== current.love?.id) {
+    if (!current.love) result.love = other.love;
+    else if (!result.entries.some((e) => e.id === other.love!.id))
+      result.entries.push({
+        ...blank(other.love.id, FIRST),
+        title: 'Recovered love note',
+        text: other.love.note,
+        draft: true,
+      });
   }
   return result;
 }
@@ -199,4 +254,51 @@ export function backup(value: Book | string) {
   a.download = 'deka-' + new Date().toISOString().slice(0, 10) + '.json';
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+export function today() {
+  return new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Asia/Kolkata',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  }).format(new Date());
+}
+export function countdown(from: string, now = today()) {
+  const year = Number(now.slice(0, 4));
+  function inYear(year: number) {
+    const proposed = String(year) + from.slice(4);
+    return validDate(proposed.split('-').reverse().join('.')) ? proposed : year + '-02-28';
+  }
+  const day = from > now ? from : inYear(year) < now ? inYear(year + 1) : inYear(year);
+  return { day, days: Math.round((Date.parse(day) - Date.parse(now)) / 86400000) };
+}
+export function titleOf(entry?: Entry) {
+  return !entry
+    ? 'To my love,'
+    : entry.title?.trim() ||
+        (entry.date === FIRST
+          ? 'When we met'
+          : entry.date === BIRTHDAY
+            ? 'Birthday wishes'
+            : pretty(entry.date));
+}
+export function photosOf(book: Book, entry?: Entry): Photo[] {
+  const src = entry ? entry.image : book.dedicationPhoto;
+  const caption = entry ? entry.caption : book.dedicationCaption;
+  return [...(src ? [{ src, caption: caption || '' }] : []), ...(entry?.photos || [])];
+}
+export function withPhotos(list: Photo[]) {
+  return { image: list[0]?.src || '', caption: list[0]?.caption || '', photos: list.slice(1) };
+}
+export const isLocked = (entry: Entry | undefined, now = today()) =>
+  !!entry?.unlock && entry.unlock > now;
+export function snapshot(item: Pick<Entry, 'title' | 'text' | 'rich' | 'history'>, force = false) {
+  const list = item.history || [];
+  if (!force && list.length && Date.now() - list[0].at < 60000) return list;
+  if (!item.text && !item.title && !item.rich) return list;
+  return [{ at: Date.now(), text: item.text, rich: item.rich, title: item.title }, ...list].slice(0, 15);
+}
+export function sorted(rows: Entry[]) {
+  return [...rows].sort((a, b) => dateISO(a.date).localeCompare(dateISO(b.date)));
 }
